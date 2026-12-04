@@ -1,4 +1,5 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
@@ -28,9 +29,28 @@ async function sendWelcomeEmail(customer, invoice) {
   const data = await response.json(); if (!response.ok) throw new Error(data.message || "Email provider rejected message"); return { status: "sent", id: data.id || "" };
 }
 
+async function oneTapThankYou() {
+  let html = await readFile(join(root, "thankyou", "index.html"), "utf8");
+  html = html
+    .replaceAll("WifiCode", "One Tap")
+    .replaceAll("Wifi Code Account", "One Tap")
+    .replaceAll("wificode@neoai.freshdesk.com", "support@kairostechnologylabs.com")
+    .replaceAll("https://wificodemembers.com/auth/sign-up", "/api/onboarding/schedule")
+    .replaceAll("https:\\u002F\\u002Fwificodemembers.com\\u002Fauth\\u002Fsign-up", "\\u002Fapi\\u002Fonboarding\\u002Fschedule")
+    .replaceAll("Click Here To Sign Up", "Schedule Your Onboarding Call")
+    .replaceAll("Sign Up For Your Account", "Schedule Your Onboarding Call")
+    .replaceAll("STEP 3:", "STEP 2:")
+    .replaceAll("https://getwificode.com/pp", "/disclosures/privacy.html")
+    .replaceAll("https://getwificode.com/terms", "/disclosures/terms.html")
+    .replaceAll("https://getwificode.com/compliance", "/disclosures/ftc-compliance.html");
+  const adjustments = '<style>#row-6akI79Ag53,#heading-4D78-JK5XM,#image-oUaHP-YYRf,#button-6z3ECAhIQI,#heading-OH-br3GG9n,#image-Nhuus-AYlT,#button-IeaVABsPRw{display:none!important}</style>';
+  return html.replace("</head>", `${adjustments}</head>`).replace("</body>", '<script src="/assets/onetap-thankyou.js" defer></script></body>');
+}
+
 async function api(req, res, url) {
   if (req.method === "GET" && url.pathname === "/api/health") return json(res, gatewayConfigured() && dbReady ? 200 : 503, { ok: gatewayConfigured() && dbReady, gatewayConfigured: gatewayConfigured(), databaseConfigured: dbReady });
   if (req.method === "GET" && url.pathname === "/api/onboarding/schedule") { res.writeHead(302, { location: "https://cal.com/moneylabs/30min", "cache-control": "no-store" }); return res.end(); }
+  if (req.method === "POST" && url.pathname === "/api/events") { res.writeHead(204, { "cache-control": "no-store" }); return res.end(); }
   if (req.method === "POST" && url.pathname === "/api/leads") {
     try { const input = leadInput(await body(req)); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) return json(res, 400, { error: "Valid email required" }); const lead = await upsertLead(input); return json(res, 201, { ok: true, id: Number(lead.id) }); } catch (error) { console.error("Lead save failed", error.message); return json(res, 503, { error: "Lead could not be saved" }); }
   }
@@ -105,6 +125,7 @@ createServer(async (request, response) => {
     if (pathname.startsWith("/api/")) return await api(request, response, url);
     if (pathname === "/") { response.writeHead(302, { Location: "/fb/" }); return response.end(); }
     if (pathname === "/confirmation-v2" || pathname.startsWith("/confirmation-v2/")) { response.writeHead(302, { Location: "/thankyou/" }); return response.end(); }
+    if (pathname === "/thankyou" || pathname === "/thankyou/") { response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return response.end(await oneTapThankYou()); }
     if (pathname === "/admin" || pathname === "/admin/") { const target = adminOk(request) ? "admin/index.html" : "admin/login.html"; response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return createReadStream(join(root, target)).pipe(response); }
     let file = normalize(join(root, decodeURIComponent(pathname)));
     if (!file.startsWith(root)) { response.writeHead(403); return response.end("Forbidden"); }
