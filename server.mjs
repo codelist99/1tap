@@ -51,10 +51,39 @@ async function oneTapThankYou() {
   return html.replace("</head>", `${adjustments}</head>`).replace("</body>", '<script src="/assets/onetap-thankyou.js?v=20261203-2" defer></script></body>');
 }
 
+const reportRange = url => {
+  const end = new Date(url.searchParams.get("end") || Date.now());
+  const start = new Date(url.searchParams.get("start") || new Date(end.getFullYear(), end.getMonth(), 1));
+  if (!Number.isFinite(start.valueOf()) || !Number.isFinite(end.valueOf()) || start >= end) throw new Error("Invalid reporting range");
+  return { start: start.toISOString(), end: end.toISOString() };
+};
+const pagination = (url, total, pageSize = 50) => { const pages = Math.max(1, Math.ceil(total / pageSize)), page = Math.min(pages, Math.max(1, Number(url.searchParams.get("page")) || 1)); return { page, pageSize, total, pages, offset: (page - 1) * pageSize }; };
+const csvCell = value => `"${String(value ?? "").replaceAll('"', '""')}"`;
+async function campaignReport(url) {
+  const range = reportRange(url), params = [range.start, range.end];
+  const [eventTotals, leadTotals, orderTotals, routes, devices, payments, offers, attribution, trend] = await Promise.all([
+    query(`SELECT COUNT(*) FILTER(WHERE type='page_view')::int views,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE type='page_view')::int visitors,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE type IN ('video_unmuted','video_play'))::int video_engaged,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE type='video_25')::int video_25,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE type='video_50')::int video_50,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE type='video_75')::int video_75,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE type='video_100')::int video_100,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE page LIKE '/checkout%')::int checkout_visitors,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE type='checkout_started')::int checkout_started,COUNT(*) FILTER(WHERE type='webinar_click')::int step2_webinar_clicks,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE type='webinar_click')::int step2_webinar_clickers,COUNT(DISTINCT NULLIF(session_id,'')) FILTER(WHERE page LIKE '/thankyou%')::int thankyou_visitors FROM events WHERE created_at >= $1 AND created_at < $2`, params),
+    query(`SELECT COUNT(*)::int leads FROM leads WHERE created_at >= $1 AND created_at < $2`, params),
+    query(`SELECT COUNT(*)::int attempts,COUNT(*) FILTER(WHERE status='paid')::int approvals,COUNT(*) FILTER(WHERE status='declined')::int declines,COUNT(*) FILTER(WHERE status NOT IN ('paid','declined','processing'))::int errors,COUNT(DISTINCT lead_id) FILTER(WHERE status='paid')::int buyers,COUNT(DISTINCT lead_id)::int payment_people,COUNT(DISTINCT lead_id) FILTER(WHERE status='declined')::int declined_people,COALESCE(SUM(amount) FILTER(WHERE status='paid'),0)::numeric revenue,COALESCE(SUM(refunded_amount),0)::numeric refunds FROM orders WHERE updated_at >= $1 AND updated_at < $2`, params),
+    query(`SELECT page path,COUNT(DISTINCT NULLIF(session_id,''))::int visitors,COUNT(*)::int views FROM events WHERE type='page_view' AND created_at >= $1 AND created_at < $2 GROUP BY page ORDER BY views DESC`, params),
+    query(`SELECT COALESCE(NULLIF(device,''),'Unknown') device,COUNT(DISTINCT NULLIF(session_id,''))::int visitors FROM events WHERE created_at >= $1 AND created_at < $2 GROUP BY 1 ORDER BY visitors DESC`, params),
+    query(`SELECT COALESCE(NULLIF(response_code,''),'—') response_code,COALESCE(NULLIF(response_message,''),'No response') response,gateway,status,COUNT(*)::int attempts,COUNT(DISTINCT lead_id)::int people,COALESCE(SUM(amount),0)::numeric amount FROM orders WHERE updated_at >= $1 AND updated_at < $2 GROUP BY 1,2,3,4 ORDER BY attempts DESC`, params),
+    query(`SELECT offer_key,product_name,COUNT(DISTINCT lead_id)::int people,COUNT(*)::int attempts,COUNT(*) FILTER(WHERE status='paid')::int approvals,COUNT(*) FILTER(WHERE status='declined')::int declines,COALESCE(SUM(amount) FILTER(WHERE status='paid'),0)::numeric revenue FROM orders WHERE updated_at >= $1 AND updated_at < $2 GROUP BY offer_key,product_name ORDER BY revenue DESC`, params),
+    query(`SELECT COALESCE(NULLIF(source,''),'direct') source,COALESCE(NULLIF(c1,''),'—') campaign,COUNT(*)::int leads,COUNT(*) FILTER(WHERE EXISTS(SELECT 1 FROM orders o WHERE o.lead_id=l.id AND o.status='paid'))::int buyers FROM leads l WHERE created_at >= $1 AND created_at < $2 GROUP BY 1,2 ORDER BY leads DESC`, params),
+    query(`SELECT DATE_TRUNC('day',d)::text bucket,COALESCE((SELECT COUNT(*) FROM events e WHERE e.type='page_view' AND DATE_TRUNC('day',e.created_at)=d),0)::int views,COALESCE((SELECT COUNT(*) FROM leads l WHERE DATE_TRUNC('day',l.created_at)=d),0)::int leads,COALESCE((SELECT SUM(amount) FROM orders o WHERE o.status='paid' AND DATE_TRUNC('day',o.updated_at)=d),0)::numeric revenue FROM GENERATE_SERIES(DATE_TRUNC('day',$1::timestamptz),DATE_TRUNC('day',$2::timestamptz),INTERVAL '1 day') d ORDER BY d`, params)
+  ]);
+  const e = eventTotals.rows[0], l = leadTotals.rows[0], o = orderTotals.rows[0], visitors = Number(e.visitors), leads = Number(l.leads), buyers = Number(o.buyers), approvals = Number(o.approvals), attempts = Number(o.attempts), revenue = Number(o.revenue), refunds = Number(o.refunds);
+  const spend = Number((await query(`SELECT COALESCE(SUM(amount),0) amount,COALESCE(SUM(clicks),0)::int clicks,COALESCE(SUM(impressions),0)::int impressions FROM traffic_spend WHERE spend_date >= $1::date AND spend_date < $2::date`, params)).rows[0].amount);
+  const spendStats = (await query(`SELECT COALESCE(SUM(clicks),0)::int clicks,COALESCE(SUM(impressions),0)::int impressions FROM traffic_spend WHERE spend_date >= $1::date AND spend_date < $2::date`, params)).rows[0];
+  return { range, summary: { ...e, ...o, leads, buyers, revenue, refunds, net_revenue: revenue - refunds, attempts, approvals, declines:Number(o.declines), errors:Number(o.errors), payment_people:Number(o.payment_people), declined_people:Number(o.declined_people), approval_rate: attempts ? Number((approvals / attempts * 100).toFixed(1)) : 0, conversion: visitors ? Number((buyers / visitors * 100).toFixed(1)) : 0, lead_conversion: leads ? Number((buyers / leads * 100).toFixed(1)) : 0, aov: approvals ? revenue / approvals : 0, rpv: visitors ? revenue / visitors : 0, rpl: leads ? revenue / leads : 0, traffic_spend:spend, ad_clicks:Number(spendStats.clicks), ad_impressions:Number(spendStats.impressions), chargebacks_count:0, chargeback_sales_count:approvals }, routes:routes.rows, devices:devices.rows, payments:payments.rows, offers:offers.rows, attribution:attribution.rows, trend:trend.rows };
+}
+
 async function api(req, res, url) {
   if (req.method === "GET" && url.pathname === "/api/health") return json(res, gatewayConfigured() && dbReady && emailConfigured() ? 200 : 503, { ok: gatewayConfigured() && dbReady && emailConfigured(), gatewayConfigured: gatewayConfigured(), databaseConfigured: dbReady, emailConfigured: emailConfigured() });
   if (req.method === "GET" && url.pathname === "/api/onboarding/schedule") { res.writeHead(302, { location: "https://cal.com/moneylabs/30min", "cache-control": "no-store" }); return res.end(); }
-  if (req.method === "POST" && url.pathname === "/api/events") { res.writeHead(204, { "cache-control": "no-store" }); return res.end(); }
+  if (req.method === "POST" && url.pathname === "/api/events") {
+    const x=await body(req); await query(`INSERT INTO events(type,page,session_id,device,aid,tid,utm_source,utm_campaign) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[clean(x.type,60),clean(x.page,200),clean(x.session_id,100),clean(x.device,30),clean(x.aid,100),clean(x.tid,100),clean(x.utm_source,100),clean(x.utm_campaign,100)]).catch(error=>console.error("Event save failed",error.message)); res.writeHead(204,{"cache-control":"no-store"}); return res.end();
+  }
   if (req.method === "POST" && url.pathname === "/api/leads") {
     try { const input = leadInput(await body(req)); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) return json(res, 400, { error: "Valid email required" }); const lead = await upsertLead(input); return json(res, 201, { ok: true, id: Number(lead.id) }); } catch (error) { console.error("Lead save failed", error.message); return json(res, 503, { error: "Lead could not be saved" }); }
   }
@@ -64,6 +93,51 @@ async function api(req, res, url) {
     const stamp = String(Date.now()); res.setHeader("set-cookie", `onetap_admin=${stamp}.${sign(stamp)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`); return json(res, 200, { ok: true });
   }
   if (url.pathname.startsWith("/api/admin/") && !adminOk(req)) return json(res, 401, { error: "Unauthorized" });
+  if (req.method === "GET" && url.pathname === "/api/admin/report") return json(res, 200, await campaignReport(url));
+  if (req.method === "GET" && url.pathname === "/api/admin/dashboard") {
+    const [counts, automations] = await Promise.all([
+      query(`SELECT (SELECT COUNT(*) FROM leads)::int leads,(SELECT COUNT(DISTINCT lead_id) FROM orders WHERE status='paid')::int buyers,(SELECT COUNT(*) FROM orders)::int attempts,(SELECT COUNT(*) FROM orders WHERE status='declined')::int declined,COALESCE((SELECT SUM(amount) FROM orders WHERE status='paid'),0) revenue,(SELECT COUNT(*) FROM events WHERE type='page_view')::int page_views`),
+      query(`SELECT * FROM automations ORDER BY created_at DESC`)
+    ]);
+    const s=counts.rows[0]; return json(res,200,{updatedAt:new Date().toISOString(),stats:{...s,rate:Number(s.leads)?(Number(s.buyers)/Number(s.leads)*100).toFixed(1):"0.0"},leads:[],orders:[],automations:automations.rows,messages:[]});
+  }
+  if (req.method === "GET" && url.pathname === "/api/admin/orders") {
+    const range=reportRange(url), q=clean(url.searchParams.get("q"),100), values=[range.start,range.end,q], where=`o.updated_at >= $1 AND o.updated_at < $2 AND ($3='' OR CONCAT_WS(' ',l.first_name,l.last_name) ILIKE '%'||$3||'%' OR l.email ILIKE '%'||$3||'%' OR l.phone ILIKE '%'||$3||'%' OR o.product_name ILIKE '%'||$3||'%' OR o.transaction_id ILIKE '%'||$3||'%')`, total=Number((await query(`SELECT COUNT(*) total FROM orders o LEFT JOIN leads l ON l.id=o.lead_id WHERE ${where}`,values)).rows[0].total), p=pagination(url,total);
+    const items=(await query(`SELECT o.*,l.first_name,l.last_name,l.email,l.phone FROM orders o LEFT JOIN leads l ON l.id=o.lead_id WHERE ${where} ORDER BY o.updated_at DESC LIMIT $4 OFFSET $5`,[...values,p.pageSize,p.offset])).rows;
+    return json(res,200,{items,pagination:{page:p.page,pageSize:p.pageSize,total:p.total,pages:p.pages},range,query:q});
+  }
+  if (req.method === "GET" && url.pathname === "/api/admin/leads") {
+    const q=clean(url.searchParams.get("q"),100), pageSize=Math.min(100,Math.max(10,Number(url.searchParams.get("pageSize"))||50)), where=`($1='' OR CONCAT_WS(' ',l.first_name,l.last_name) ILIKE '%'||$1||'%' OR l.email ILIKE '%'||$1||'%' OR l.phone ILIKE '%'||$1||'%')`, total=Number((await query(`SELECT COUNT(*) total FROM leads l WHERE ${where}`,[q])).rows[0].total), p=pagination(url,total,pageSize);
+    const items=(await query(`SELECT l.*,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.lead_id=l.id AND o.status='paid') THEN 'customer' ELSE 'lead' END display_status,c1 utm_source,c2 utm_campaign,aff_id aid,c3 tid,source landing_page,FALSE email_consent,FALSE sms_consent FROM leads l WHERE ${where} ORDER BY l.created_at DESC LIMIT $2 OFFSET $3`,[q,p.pageSize,p.offset])).rows;
+    return json(res,200,{items,locked:false,pagination:{page:p.page,pageSize:p.pageSize,total:p.total,pages:p.pages},query:q});
+  }
+  if (req.method === "POST" && url.pathname === "/api/admin/leads/unlock") return json(res,200,{ok:true});
+  if (req.method === "POST" && url.pathname === "/api/admin/leads") {
+    const input=leadInput(await body(req)); input.source="admin"; if(!input.email)return json(res,400,{error:"Email required"}); const lead=await upsertLead(input); return json(res,201,{ok:true,id:Number(lead.id)});
+  }
+  if (req.method === "GET" && url.pathname === "/api/admin/sales") {
+    const q=clean(url.searchParams.get("q"),100), where=`($1='' OR CONCAT_WS(' ',l.first_name,l.last_name) ILIKE '%'||$1||'%' OR l.email ILIKE '%'||$1||'%' OR l.phone ILIKE '%'||$1||'%')`, total=Number((await query(`SELECT COUNT(DISTINCT l.id) total FROM leads l JOIN orders o ON o.lead_id=l.id AND o.status='paid' WHERE ${where}`,[q])).rows[0].total), p=pagination(url,total);
+    const items=(await query(`SELECT l.id,l.first_name,l.last_name,l.email,l.phone,COUNT(o.id)::int purchase_count,STRING_AGG(DISTINCT o.product_name,', ') products,SUM(o.amount)::numeric gross_sales,SUM(o.refunded_amount)::numeric refund_amount,COUNT(*) FILTER(WHERE o.refunded_amount>0)::int refund_count,(SUM(o.amount)-SUM(o.refunded_amount))::numeric net_sales,MIN(o.updated_at) first_purchase_at,MAX(o.updated_at) last_purchase_at,COUNT(*) FILTER(WHERE o.amount>o.refunded_amount)::int refundable_count,FALSE contact_hidden FROM leads l JOIN orders o ON o.lead_id=l.id AND o.status='paid' WHERE ${where} GROUP BY l.id ORDER BY last_purchase_at DESC LIMIT $2 OFFSET $3`,[q,p.pageSize,p.offset])).rows;
+    return json(res,200,{items,pagination:{page:p.page,pageSize:p.pageSize,total:p.total,pages:p.pages},query:q});
+  }
+  if (req.method === "GET" && url.pathname === "/api/admin/buyer-orders") { const leadId=Number(url.searchParams.get("leadId")); const items=(await query(`SELECT * FROM orders WHERE lead_id=$1 AND status='paid' ORDER BY updated_at DESC`,[leadId])).rows; return json(res,200,{items}); }
+  if (req.method === "GET" && url.pathname === "/api/admin/buyer-member-stats") return json(res,200,{created:false,member:null,sessions:[]});
+  if (req.method === "GET" && url.pathname === "/api/admin/traffic-spend") {
+    const range=reportRange(url), params=[range.start,range.end], items=(await query(`SELECT * FROM traffic_spend WHERE spend_date >= $1::date AND spend_date < $2::date ORDER BY spend_date DESC,id DESC`,params)).rows, totalSpend=items.reduce((n,x)=>n+Number(x.amount),0), sales=(await query(`SELECT COALESCE(SUM(amount),0) gross,COALESCE(SUM(refunded_amount),0) refunds FROM orders WHERE status='paid' AND updated_at >= $1 AND updated_at < $2`,params)).rows[0], grossRevenue=Number(sales.gross), refunds=Number(sales.refunds), chargebacks=0;
+    return json(res,200,{items,totalSpend,grossRevenue,refunds,chargebacks,profit:grossRevenue-refunds-chargebacks-totalSpend,refundItems:[],chargebackItems:[]});
+  }
+  if (req.method === "POST" && url.pathname === "/api/admin/traffic-spend") { const x=await body(req); await query(`INSERT INTO traffic_spend(spend_date,amount,clicks,impressions,source,notes) VALUES($1,$2,$3,$4,$5,$6)`,[x.spend_date,Number(x.amount)||0,Number(x.clicks)||0,Number(x.impressions)||0,clean(x.source,100),clean(x.notes,500)]); return json(res,201,{ok:true}); }
+  const spendMatch=url.pathname.match(/^\/api\/admin\/traffic-spend\/(\d+)$/);
+  if (spendMatch && req.method === "PUT") { const x=await body(req); await query(`UPDATE traffic_spend SET spend_date=$1,amount=$2,clicks=$3,impressions=$4,source=$5,notes=$6,updated_at=NOW() WHERE id=$7`,[x.spend_date,Number(x.amount)||0,Number(x.clicks)||0,Number(x.impressions)||0,clean(x.source,100),clean(x.notes,500),Number(spendMatch[1])]); return json(res,200,{ok:true}); }
+  if (spendMatch && req.method === "DELETE") { await query(`DELETE FROM traffic_spend WHERE id=$1`,[Number(spendMatch[1])]); return json(res,200,{ok:true}); }
+  if (req.method === "POST" && url.pathname === "/api/admin/automations") { const x=await body(req); await query(`INSERT INTO automations(name,channel,delay_minutes,subject,message,enabled,trigger_event) VALUES($1,$2,$3,$4,$5,$6,$7)`,[clean(x.name,120),clean(x.channel,20),Number(x.delay_minutes)||0,clean(x.subject,200),clean(x.message,2000),Boolean(x.enabled),clean(x.trigger_event,30)||"opt_in"]); return json(res,201,{ok:true}); }
+  if (req.method === "POST" && url.pathname === "/api/admin/refunds") return json(res,501,{error:"Refund processing is not enabled from this dashboard yet."});
+  if (req.method === "GET" && url.pathname === "/api/admin/leads/export") {
+    const rows=(await query(`SELECT l.*,CASE WHEN EXISTS(SELECT 1 FROM orders o WHERE o.lead_id=l.id AND o.status='paid') THEN 'customer' ELSE 'lead' END status FROM leads l ORDER BY created_at DESC`)).rows, columns=[["First Name","first_name"],["Last Name","last_name"],["Email","email"],["Phone","phone"],["Status","status"],["Source","source"],["Affiliate","aff_id"],["C1","c1"],["C2","c2"],["C3","c3"],["C4","c4"],["C5","c5"],["Created","created_at"]], csv='\uFEFF'+[columns.map(x=>csvCell(x[0])).join(','),...rows.map(row=>columns.map(x=>csvCell(row[x[1]])).join(','))].join('\r\n'); res.writeHead(200,{"content-type":"text/csv; charset=utf-8","content-disposition":`attachment; filename="onetap-leads.csv"`}); return res.end(csv);
+  }
+  if (req.method === "GET" && url.pathname === "/api/admin/sales/export") {
+    const rows=(await query(`SELECT l.first_name,l.last_name,l.email,l.phone,COUNT(o.id) purchase_count,STRING_AGG(DISTINCT o.product_name,', ') products,SUM(o.amount) gross_sales,SUM(o.refunded_amount) refunds,SUM(o.amount-o.refunded_amount) net_sales,MAX(o.updated_at) last_purchase FROM leads l JOIN orders o ON o.lead_id=l.id AND o.status='paid' GROUP BY l.id ORDER BY last_purchase DESC`)).rows, columns=[["First Name","first_name"],["Last Name","last_name"],["Email","email"],["Phone","phone"],["Purchases","purchase_count"],["Products","products"],["Gross Sales","gross_sales"],["Refunds","refunds"],["Net Sales","net_sales"],["Last Purchase","last_purchase"]], csv='\uFEFF'+[columns.map(x=>csvCell(x[0])).join(','),...rows.map(row=>columns.map(x=>csvCell(row[x[1]])).join(','))].join('\r\n'); res.writeHead(200,{"content-type":"text/csv; charset=utf-8","content-disposition":`attachment; filename="onetap-buyers.csv"`}); return res.end(csv);
+  }
   if (req.method === "GET" && url.pathname === "/api/admin/summary") {
     const [stats, leads, orders] = await Promise.all([
       query(`SELECT (SELECT COUNT(*) FROM leads)::int leads,(SELECT COUNT(DISTINCT lead_id) FROM orders WHERE status='paid')::int buyers,(SELECT COUNT(*) FROM orders)::int attempts,(SELECT COUNT(*) FROM orders WHERE status='declined')::int declines,COALESCE((SELECT SUM(amount) FROM orders WHERE status='paid'),0) revenue`),
