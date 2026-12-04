@@ -16,6 +16,7 @@ const gatewayConfigured = () => {
   const publicKey = clean(process.env.NMI_PUBLIC_KEY, 100), privateKey = clean(process.env.NMI_PRIVATE_KEY, 100);
   return publicKey.length >= 20 && privateKey.length >= 24 && !publicKey.includes("SENSITIVE") && !privateKey.includes("SENSITIVE");
 };
+const emailConfigured = () => clean(process.env.RESEND_API_KEY, 200).startsWith("re_") && clean(process.env.EMAIL_FROM, 200).includes("@") && !clean(process.env.EMAIL_FROM, 200).includes("SENSITIVE");
 const clientIp = req => clean(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"]?.split(",")[0] || req.socket.remoteAddress, 64).replace(/^::ffff:/, "");
 const sessionSecret = () => process.env.SESSION_SECRET || "local-development-only";
 const sign = value => createHmac("sha256", sessionSecret()).update(value).digest("hex");
@@ -23,7 +24,7 @@ const equal = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Stri
 const adminOk = req => { const cookie = String(req.headers.cookie || "").split(/;\s*/).find(item => item.startsWith("onetap_admin="))?.slice(13) || ""; const [stamp, signature] = cookie.split("."); return /^\d+$/.test(stamp) && Date.now() - Number(stamp) < 86400000 && equal(signature || "", sign(stamp)); };
 const leadInput = input => ({ firstName: clean(input.firstName || input.fullName?.split(/\s+/)[0], 80), lastName: clean(input.lastName || input.fullName?.split(/\s+/).slice(1).join(" "), 80), email: clean(input.email || input.emailAddress, 254).toLowerCase(), phone: clean(input.phone || input.phoneNumber, 40), source: clean(input.source || "landing", 40), affId: clean(input.affId, 100), c1: clean(input.c1, 100), c2: clean(input.c2, 100), c3: clean(input.c3, 100), c4: clean(input.c4, 100), c5: clean(input.c5, 100) });
 async function sendWelcomeEmail(customer, invoice) {
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return { status: "not_configured", id: "" };
+  if (!emailConfigured()) return { status: "not_configured", id: "" };
   const url = `${process.env.PUBLIC_APP_URL || "https://get1tap.dev"}/thankyou/?name=${encodeURIComponent(customer.firstName)}`;
   const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [customer.email], subject: "Your One Tap order is complete", html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto"><h1>Welcome to One Tap</h1><p>Hi ${customer.firstName.replace(/[<>&]/g, "")}, your order <b>${invoice}</b> is complete.</p><p><a href="${url}" style="display:inline-block;padding:14px 22px;background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold">Open Your Welcome Page</a></p><p>Call <a href="tel:+18085006015">(808) 500-6015</a> or <a href="https://cal.com/moneylabs/30min">schedule your onboarding call</a>.</p><p>For support or refunds, email support@kairostechnologylabs.com.</p></div>` }) });
   const data = await response.json(); if (!response.ok) throw new Error(data.message || "Email provider rejected message"); return { status: "sent", id: data.id || "" };
@@ -43,12 +44,15 @@ async function oneTapThankYou() {
     .replaceAll("https://getwificode.com/pp", "/disclosures/privacy.html")
     .replaceAll("https://getwificode.com/terms", "/disclosures/terms.html")
     .replaceAll("https://getwificode.com/compliance", "/disclosures/ftc-compliance.html");
+  html = html
+    .replace(/href="\/cdn-cgi\/l\/email-protection#[^"]+"/g, 'href="mailto:support@kairostechnologylabs.com"')
+    .replace(/<script[^>]+email-decode\.min\.js[^>]*><\/script>/g, "");
   const adjustments = '<style>#row-6akI79Ag53,#heading-4D78-JK5XM,#image-oUaHP-YYRf,#button-6z3ECAhIQI,#heading-OH-br3GG9n,#image-Nhuus-AYlT,#button-IeaVABsPRw{display:none!important}</style>';
   return html.replace("</head>", `${adjustments}</head>`).replace("</body>", '<script src="/assets/onetap-thankyou.js" defer></script></body>');
 }
 
 async function api(req, res, url) {
-  if (req.method === "GET" && url.pathname === "/api/health") return json(res, gatewayConfigured() && dbReady ? 200 : 503, { ok: gatewayConfigured() && dbReady, gatewayConfigured: gatewayConfigured(), databaseConfigured: dbReady });
+  if (req.method === "GET" && url.pathname === "/api/health") return json(res, gatewayConfigured() && dbReady && emailConfigured() ? 200 : 503, { ok: gatewayConfigured() && dbReady && emailConfigured(), gatewayConfigured: gatewayConfigured(), databaseConfigured: dbReady, emailConfigured: emailConfigured() });
   if (req.method === "GET" && url.pathname === "/api/onboarding/schedule") { res.writeHead(302, { location: "https://cal.com/moneylabs/30min", "cache-control": "no-store" }); return res.end(); }
   if (req.method === "POST" && url.pathname === "/api/events") { res.writeHead(204, { "cache-control": "no-store" }); return res.end(); }
   if (req.method === "POST" && url.pathname === "/api/leads") {
