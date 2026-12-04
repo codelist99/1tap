@@ -19,6 +19,26 @@
 })();
 
 (() => {
+  const installWelcomeAudio = () => {
+    if (document.getElementById('onetapWelcomeAudio')) return;
+    const panel = document.createElement('aside');
+    panel.className = 'onetap-welcome-audio';
+    panel.innerHTML = '<strong>Welcome to One Tap</strong><audio id="onetapWelcomeAudio" src="/assets/audio/onetap-welcome.mp3" preload="auto" autoplay playsinline controls></audio><button type="button" hidden>Play welcome message</button>';
+    document.body.appendChild(panel);
+    const style = document.createElement('style');
+    style.textContent = '.onetap-welcome-audio{position:fixed;right:14px;bottom:14px;z-index:1000000;display:grid;gap:7px;width:min(360px,calc(100vw - 28px));padding:11px 13px;border:2px solid #ffd43b;border-radius:12px;background:#06135cf2;color:#fff;box-shadow:0 8px 30px #0007;font:700 14px/1.2 Arial,sans-serif}.onetap-welcome-audio audio{width:100%;height:38px}.onetap-welcome-audio button{padding:10px;border:0;border-radius:8px;background:#22c55e;color:#fff;font-weight:900;cursor:pointer}';
+    document.head.appendChild(style);
+    const audio = panel.querySelector('audio'), fallback = panel.querySelector('button');
+    const start = () => audio.play().then(() => { fallback.hidden = true; }).catch(() => { fallback.hidden = false; });
+    fallback.addEventListener('click', start);
+    start();
+    addEventListener('pageshow', start, { once:true });
+    document.addEventListener('pointerdown', () => { if (audio.paused) start(); }, { once:true, capture:true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installWelcomeAudio, { once:true }); else installWelcomeAudio();
+})();
+
+(() => {
   if (!/^\/thankyou\/?$/.test(location.pathname)) return;
   const enhanceThankYou = () => {
     const callout = document.querySelector('.wc-call-now');

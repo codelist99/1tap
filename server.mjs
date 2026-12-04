@@ -7,7 +7,7 @@ import { chargeToken } from "./lib/nmi.mjs";
 import { dbReady, initializeDatabase, query, upsertLead } from "./lib/database.mjs";
 
 const root = process.cwd(), port = Number(process.env.PORT || 3000);
-const types = { ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp" };
+const types = { ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".mp3": "audio/mpeg", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp" };
 const addOns = { vip: 27, roadmap: 67, empire: 147 }, recent = new Map();
 const json = (res, status, value) => { res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(value)); };
 const body = req => new Promise((resolve, reject) => { let raw = ""; req.on("data", chunk => { raw += chunk; if (raw.length > 100000) reject(new Error("Request too large")); }); req.on("end", () => { try { resolve((req.headers["content-type"] || "").includes("application/json") ? JSON.parse(raw || "{}") : Object.fromEntries(new URLSearchParams(raw))); } catch { reject(new Error("Invalid request")); } }); req.on("error", reject); });
