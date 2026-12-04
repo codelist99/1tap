@@ -23,13 +23,13 @@
     if (document.getElementById('onetapWelcomeAudio')) return;
     const panel = document.createElement('aside');
     panel.className = 'onetap-welcome-audio';
-    panel.innerHTML = '<strong>Welcome to One Tap</strong><audio id="onetapWelcomeAudio" src="/assets/audio/onetap-welcome.mp3" preload="auto" autoplay playsinline controls></audio><button type="button" hidden>Play welcome message</button>';
+    panel.innerHTML = '<div class="onetap-audio-card"><strong>Your welcome message is ready</strong><span>Tap below to hear the next steps for your purchase.</span><button type="button">&#9654; Play welcome message</button><audio id="onetapWelcomeAudio" src="/assets/audio/onetap-welcome.mp3" preload="auto" autoplay playsinline controls></audio></div>';
     document.body.appendChild(panel);
     const style = document.createElement('style');
-    style.textContent = '.onetap-welcome-audio{position:fixed;right:14px;bottom:14px;z-index:1000000;display:grid;gap:7px;width:min(360px,calc(100vw - 28px));padding:11px 13px;border:2px solid #ffd43b;border-radius:12px;background:#06135cf2;color:#fff;box-shadow:0 8px 30px #0007;font:700 14px/1.2 Arial,sans-serif}.onetap-welcome-audio audio{width:100%;height:38px}.onetap-welcome-audio button{padding:10px;border:0;border-radius:8px;background:#22c55e;color:#fff;font-weight:900;cursor:pointer}';
+    style.textContent = '.onetap-welcome-audio{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:18px;background:#000b;font-family:Arial,sans-serif}.onetap-audio-card{box-sizing:border-box;display:grid;gap:13px;width:min(520px,100%);padding:26px;border:3px solid #ffd43b;border-radius:18px;background:linear-gradient(135deg,#06135c,#0b4db8);color:#fff;text-align:center;box-shadow:0 18px 60px #000b}.onetap-audio-card strong{font-size:clamp(25px,5vw,38px);line-height:1.05}.onetap-audio-card span{font-size:17px;line-height:1.35}.onetap-welcome-audio audio{width:100%;height:42px}.onetap-welcome-audio button{padding:16px 18px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #147a38}.onetap-welcome-audio.is-playing{inset:auto 14px 14px auto;display:block;width:min(380px,calc(100vw - 28px));padding:0;background:transparent}.onetap-welcome-audio.is-playing .onetap-audio-card{gap:7px;padding:11px 13px;border-width:2px;border-radius:12px}.onetap-welcome-audio.is-playing strong,.onetap-welcome-audio.is-playing span,.onetap-welcome-audio.is-playing button{display:none}';
     document.head.appendChild(style);
     const audio = panel.querySelector('audio'), fallback = panel.querySelector('button');
-    const start = () => audio.play().then(() => { fallback.hidden = true; }).catch(() => { fallback.hidden = false; });
+    const start = () => audio.play().then(() => { panel.classList.add('is-playing'); }).catch(() => { panel.classList.remove('is-playing'); });
     fallback.addEventListener('click', start);
     start();
     addEventListener('pageshow', start, { once:true });
