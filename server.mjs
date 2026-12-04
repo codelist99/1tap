@@ -72,6 +72,11 @@ async function api(req, res, url) {
     ]);
     return json(res, 200, { stats: stats.rows[0], leads: leads.rows, orders: orders.rows });
   }
+  if (req.method === "DELETE" && /^\/api\/admin\/leads\/\d+$/.test(url.pathname)) {
+    const id = Number(url.pathname.split("/").pop());
+    const removed = await query(`DELETE FROM leads WHERE id=$1 AND NOT EXISTS(SELECT 1 FROM orders WHERE lead_id=$1) RETURNING id`, [id]);
+    return removed.rowCount ? json(res, 200, { ok: true }) : json(res, 409, { error: "Lead has orders or no longer exists" });
+  }
   if (req.method === "GET" && url.pathname === "/api/checkout/config") {
     if (!gatewayConfigured()) return json(res, 503, { error: "Checkout is not configured" });
     return json(res, 200, { publicKey: process.env.NMI_PUBLIC_KEY, environment: process.env.NMI_ENV || "production", baseAmount: 67 });
