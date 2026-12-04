@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: onetap-offer
+    runtime: node
+    plan: starter
+    region: ohio
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NMI_ENV
+        value: production
+      - key: NMI_PUBLIC_KEY
+        sync: false
+      - key: NMI_PRIVATE_KEY
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
