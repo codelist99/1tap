@@ -1,0 +1,663 @@
+{
+  "cities": [
+    "Huntsville, Alabama",
+    "Montgomery, Alabama",
+    "Mobile, Alabama",
+    "Tuscaloosa, Alabama",
+    "Hoover, Alabama",
+    "Dothan, Alabama",
+    "Auburn, Alabama",
+    "Decatur, Alabama",
+    "Savannah, Georgia",
+    "Augusta, Georgia",
+    "Macon, Georgia",
+    "Athens, Georgia",
+    "Columbus, Georgia",
+    "Valdosta, Georgia",
+    "Albany, Georgia",
+    "Dalton, Georgia",
+    "Memphis, Tennessee",
+    "Knoxville, Tennessee",
+    "Chattanooga, Tennessee",
+    "Clarksville, Tennessee",
+    "Murfreesboro, Tennessee",
+    "Johnson City, Tennessee",
+    "Jackson, Tennessee",
+    "Franklin, Tennessee",
+    "Jackson, Mississippi",
+    "Gulfport, Mississippi",
+    "Southaven, Mississippi",
+    "Hattiesburg, Mississippi",
+    "Biloxi, Mississippi",
+    "Meridian, Mississippi",
+    "Tupelo, Mississippi",
+    "Olive Branch, Mississippi",
+    "Charleston, South Carolina",
+    "Columbia, South Carolina",
+    "Greenville, South Carolina",
+    "Rock Hill, South Carolina",
+    "Sumter, South Carolina",
+    "Spartanburg, South Carolina",
+    "Florence, South Carolina",
+    "Goose Creek, South Carolina",
+    "Charlotte, North Carolina",
+    "Raleigh, North Carolina",
+    "Greensboro, North Carolina",
+    "Durham, North Carolina",
+    "Winston-Salem, North Carolina",
+    "Fayetteville, North Carolina",
+    "Wilmington, North Carolina",
+    "High Point, North Carolina",
+    "New Orleans, Louisiana",
+    "Baton Rouge, Louisiana",
+    "Shreveport, Louisiana",
+    "Lafayette, Louisiana",
+    "Lake Charles, Louisiana",
+    "Monroe, Louisiana",
+    "Alexandria, Louisiana",
+    "Kenner, Louisiana",
+    "Houston, Texas",
+    "Dallas, Texas",
+    "San Antonio, Texas",
+    "Austin, Texas",
+    "Fort Worth, Texas",
+    "El Paso, Texas",
+    "Arlington, Texas",
+    "Corpus Christi, Texas",
+    "Jacksonville, Florida",
+    "Tampa, Florida",
+    "Orlando, Florida",
+    "St. Petersburg, Florida",
+    "Tallahassee, Florida",
+    "Fort Lauderdale, Florida",
+    "Pensacola, Florida",
+    "Gainesville, Florida",
+    "Virginia Beach, Virginia",
+    "Norfolk, Virginia",
+    "Richmond, Virginia",
+    "Chesapeake, Virginia",
+    "Newport News, Virginia",
+    "Lynchburg, Virginia",
+    "Hampton, Virginia",
+    "Roanoke, Virginia",
+    "Louisville, Kentucky",
+    "Lexington, Kentucky",
+    "Bowling Green, Kentucky",
+    "Owensboro, Kentucky",
+    "Covington, Kentucky",
+    "Hopkinsville, Kentucky",
+    "Richmond, Kentucky",
+    "Florence, Kentucky",
+    "Little Rock, Arkansas",
+    "Fort Smith, Arkansas",
+    "Fayetteville, Arkansas",
+    "Springdale, Arkansas",
+    "Jonesboro, Arkansas",
+    "Conway, Arkansas",
+    "Rogers, Arkansas",
+    "Pine Bluff, Arkansas",
+    "Oklahoma City, Oklahoma",
+    "Tulsa, Oklahoma",
+    "Norman, Oklahoma",
+    "Broken Arrow, Oklahoma",
+    "Edmond, Oklahoma",
+    "Lawton, Oklahoma",
+    "Moore, Oklahoma",
+    "Midwest City, Oklahoma",
+    "Kansas City, Missouri",
+    "Springfield, Missouri",
+    "Columbia, Missouri",
+    "Independence, Missouri",
+    "St. Joseph, Missouri",
+    "Joplin, Missouri",
+    "Jefferson City, Missouri",
+    "Cape Girardeau, Missouri"
+  ],
+  "comments": [
+    {
+      "fullName": "Anthony Barry",
+      "text": "I'm literally crying right now. $1,247 in my first week. I've never made that much at my JOB in a week",
+      "avatar": "av_00.jpg"
+    },
+    {
+      "fullName": "Dawn Anderson",
+      "text": "My husband just looked at my phone and asked why I was crying. I showed him the deposit notification. $1,847 in 11 days.",
+      "avatar": "av_01.jpg"
+    },
+    {
+      "fullName": "Sharon Smith",
+      "text": "My daughter sent me here. Started 3 days ago and already seeing $312",
+      "avatar": "av_02.jpg"
+    },
+    {
+      "fullName": "Barbara Barry",
+      "text": "2 months in now. Averaging $1,100 to $1,400 per day.",
+      "avatar": "av_03.jpg"
+    },
+    {
+      "fullName": "Kimberly Edwards",
+      "text": "$723 yesterday. $891 today. I don't even understand HOW this works I just know it DOES",
+      "avatar": "av_04.jpg"
+    },
+    {
+      "fullName": "Karen Davis",
+      "text": "6 weeks in and I've already made more than I made all of last year at Walmart. I'm shaking typing this",
+      "avatar": "av_05.jpg"
+    },
+    {
+      "fullName": "Teresa Johnson",
+      "text": "Called my mom crying at 6am. She thought someone died. No mama I just made $2,000 while I was SLEEPING",
+      "avatar": "av_06.jpg"
+    },
+    {
+      "fullName": "Paul White",
+      "text": "Week 2 update: $4,300 total. I called my sister sobbing. She thought something was wrong. No everything is finally RIGHT",
+      "avatar": "av_07.jpg"
+    },
+    {
+      "fullName": "Michael Brown",
+      "text": "I haven't told anyone yet because I'm scared they'll think I'm lying. $1,650 per day for the last 8 days straight",
+      "avatar": "av_08.jpg"
+    },
+    {
+      "fullName": "Angela Morris",
+      "text": "Day 5: $412. Day 6: $538. Day 7: $891. Day 8: $1,023. This is NOT slowing down",
+      "avatar": "av_09.jpg"
+    },
+    {
+      "fullName": "Tina Moore",
+      "text": "$2,100 today and I literally didn't touch my phone for 6 hours. What is happening right now",
+      "avatar": "av_10.jpg"
+    },
+    {
+      "fullName": "Christine Jones",
+      "text": "3 months in. Just paid off my car. IN FULL. $11,400 cash. I ugly cried at the dealership",
+      "avatar": "av_11.jpg"
+    },
+    {
+      "fullName": "Elizabeth Griffin",
+      "text": "Just hit my first $10,000 month. I've worked minimum wage for 12 YEARS. I'm done. I'm free.",
+      "avatar": "av_12.jpg"
+    },
+    {
+      "fullName": "Jerry Peterson",
+      "text": "8 months in. Making $1,500 to $2,000 per day consistently. Bought my first house. Cash. I'm 34.",
+      "avatar": "av_13.jpg"
+    },
+    {
+      "fullName": "Wendy Williams",
+      "text": "Started in January. Paid off $23,000 in credit card debt by March. Now I'm just stacking money",
+      "avatar": "av_14.jpg"
+    },
+    {
+      "fullName": "Kevin Carter",
+      "text": "This is my 4th month. I make more in a day than I used to make in 2 weeks. I still pinch myself every morning",
+      "avatar": "av_15.jpg"
+    },
+    {
+      "fullName": "Jennifer Brown",
+      "text": "14 days in. $6,700 total. My therapist asked me why I was smiling so much. I couldn't even explain it",
+      "avatar": "av_16.jpg"
+    },
+    {
+      "fullName": "Donna Cook",
+      "text": "My kids don't know yet. Surprising them with Disney World next month. First vacation in 6 years. $1,200 per day now",
+      "avatar": "av_17.jpg"
+    },
+    {
+      "fullName": "Linda Bailey",
+      "text": "4 days in, $1,847 already",
+      "avatar": "av_18.jpg"
+    },
+    {
+      "fullName": "Kenneth Anderson",
+      "text": "My pension is $1100 a month I have been praying for something like this",
+      "avatar": "av_19.jpg"
+    },
+    {
+      "fullName": "James Edwards",
+      "text": "My SS is only $1,247 a month. 4 days in, $1,847 already",
+      "avatar": "av_20.jpg"
+    },
+    {
+      "fullName": "Robert Stewart",
+      "text": "$2,400 today and I used to make that in a MONTH",
+      "avatar": "av_21.jpg"
+    },
+    {
+      "fullName": "Larry Johnson",
+      "text": "my husband's hospital bills wiped us out",
+      "avatar": "av_22.jpg"
+    },
+    {
+      "fullName": "Daniel Clark",
+      "text": "my heart meds are $290, started 3 days ago and already seeing $312. I thought this was another scam but WOW",
+      "avatar": "av_23.jpg"
+    },
+    {
+      "fullName": "Melissa Allen",
+      "text": "I'm 58 years old. I can barely send a text message. If I can do this LITERALLY anyone can. Made $967 yesterday",
+      "avatar": "av_24.jpg"
+    },
+    {
+      "fullName": "David Parker",
+      "text": "My daughter set it up for me because I don't know computers. That was 3 weeks ago. I've made $14,000 since",
+      "avatar": "av_25.jpg"
+    },
+    {
+      "fullName": "Patricia Taylor",
+      "text": "I don't understand technology AT ALL. I asked my nephew what a browser was last month. I made $1,340 yesterday.",
+      "avatar": "av_26.jpg"
+    },
+    {
+      "fullName": "Brian Harris",
+      "text": "No website. No computer. No skills. Just my phone. $876 per day for the past 12 days. I cannot stop crying",
+      "avatar": "av_27.jpg"
+    },
+    {
+      "fullName": "John Morris",
+      "text": "I'm a retired teacher with ZERO tech knowledge. My grandson showed me how to start. I made $4,200 my first week",
+      "avatar": "av_28.jpg"
+    },
+    {
+      "fullName": "Joseph Griffin",
+      "text": "People keep asking 'is it hard?' NO. That's the whole point. The button does everything. You just push it.",
+      "avatar": "av_29.jpg"
+    },
+    {
+      "fullName": "Raymond Smith",
+      "text": "I literally sat on my couch eating chips and made $1,134 between lunch and dinner. This is real life right now",
+      "avatar": "av_30.jpg"
+    },
+    {
+      "fullName": "Eric Jones",
+      "text": "I don't have a degree. I don't have experience. I don't even have a computer. $743 yesterday from my PHONE",
+      "avatar": "av_31.jpg"
+    },
+    {
+      "fullName": "Sarah Harris",
+      "text": "I literally just push the button every morning and check my phone before bed. That's it. $1,100 average per day.",
+      "avatar": "av_32.jpg"
+    },
+    {
+      "fullName": "Charles Baker",
+      "text": "Worked 32 yrs as a nurse I NEED this 🙏",
+      "avatar": "av_33.jpg"
+    },
+    {
+      "fullName": "Gary Martin",
+      "text": "I'm 71 will it work for me??",
+      "avatar": "av_34.jpg"
+    },
+    {
+      "fullName": "Laura Thomas",
+      "text": "27 years a CNA. tired and broke, I'm signing up tonight.",
+      "avatar": "av_35.jpg"
+    },
+    {
+      "fullName": "Deborah Peterson",
+      "text": "I'm 73 still working part time at the grocery store, I'm signing up tonight",
+      "avatar": "av_36.jpg"
+    },
+    {
+      "fullName": "Tammy Clark",
+      "text": "I'm 58 and just got laid off perfect timing",
+      "avatar": "av_37.jpg"
+    },
+    {
+      "fullName": "Steven Bailey",
+      "text": "I almost didn't click. I ALMOST scrolled past. That would have been the biggest mistake of my life. $2,347 this week",
+      "avatar": "av_38.jpg"
+    },
+    {
+      "fullName": "Jason Allen",
+      "text": "Keep watching. I know it sounds crazy at first. But what he shows at the 8 minute mark changed EVERYTHING for me",
+      "avatar": "av_39.jpg"
+    },
+    {
+      "fullName": "William Hughes",
+      "text": "I was about to close this but something told me to keep watching. 10 minutes in and my jaw hit the floor",
+      "avatar": "av_40.jpg"
+    },
+    {
+      "fullName": "Amy Baker",
+      "text": "DO NOT stop this video. What comes next is the whole reason your life is about to change. Trust me.",
+      "avatar": "av_41.jpg"
+    },
+    {
+      "fullName": "Donald Moore",
+      "text": "If you're 2 minutes in you have NO IDEA what's coming. The phone part... I lost my mind",
+      "avatar": "av_42.jpg"
+    },
+    {
+      "fullName": "Ronald Wilson",
+      "text": "I paused this 3 times because I didn't believe it. Then I tried it. Then I started screaming",
+      "avatar": "av_43.jpg"
+    },
+    {
+      "fullName": "Susan Carter",
+      "text": "The first 5 minutes are good but what comes after... I'm still shaking 3 days later",
+      "avatar": "av_44.jpg"
+    },
+    {
+      "fullName": "Julie Martin",
+      "text": "When he pulls out his phone and shows the screen... THAT'S when everything clicks. Keep going.",
+      "avatar": "av_45.jpg"
+    },
+    {
+      "fullName": "George Williams",
+      "text": "Y'ALL ARE NOT READY for what he shows at the 8 minute mark. My jaw is STILL on the floor",
+      "avatar": "av_46.jpg"
+    },
+    {
+      "fullName": "Cynthia Miller",
+      "text": "Anyone else get full body chills around the 6 minute mark? Just me??",
+      "avatar": "av_47.jpg"
+    },
+    {
+      "fullName": "Debra Wilson",
+      "text": "My neighbor thought I was crazy when I told her. Then she watched it. Now she's the crazy one telling everybody",
+      "avatar": "av_48.jpg"
+    },
+    {
+      "fullName": "Mary Hughes",
+      "text": "I screamed so loud my dog started barking. You'll understand why when you get to that part",
+      "avatar": "av_49.jpg"
+    },
+    {
+      "fullName": "Lisa Parker",
+      "text": "wait did she just say $487?? going back to listen again",
+      "avatar": "av_50.jpg"
+    },
+    {
+      "fullName": "Lori White",
+      "text": "Ok I'm listening go on",
+      "avatar": "av_51.jpg"
+    },
+    {
+      "fullName": "Michelle Stewart",
+      "text": "He's so well-spoken bless him",
+      "avatar": "av_52.jpg"
+    },
+    {
+      "fullName": "Thomas Cook",
+      "text": "Took notes. Going to try this tonight",
+      "avatar": "av_53.jpg"
+    },
+    {
+      "fullName": "Edward Miller",
+      "text": "I'm not letting myself believe it til I see it but I'm hopeful",
+      "avatar": "av_54.jpg"
+    },
+    {
+      "fullName": "Richard Collins",
+      "text": "Has anyone here actually tried it??",
+      "avatar": "av_55.jpg"
+    },
+    {
+      "fullName": "Stephen Davis",
+      "text": "Watching with my mom we are both crying",
+      "avatar": "av_56.jpg"
+    },
+    {
+      "fullName": "Mark Taylor",
+      "text": "My husband said it was a scam. I showed him my bank account 5 days later. He hasn't said a word since",
+      "avatar": "av_57.jpg"
+    },
+    {
+      "fullName": "Timothy Thomas",
+      "text": "I've been scammed 4 times online. THIS IS NOT THAT. 3 months in, $47,000 made. I have the receipts.",
+      "avatar": "av_58.jpg"
+    },
+    {
+      "fullName": "Rebecca Collins",
+      "text": "First day: $124. I almost gave up. Second day: $567. By day 7: $1,489. DON'T. GIVE. UP.",
+      "avatar": "av_59.jpg"
+    },
+    {
+      "fullName": "Anthony Barry",
+      "text": "I showed this to 9 people. All 9 are making money now. We started a group chat about it",
+      "avatar": "av_00.jpg"
+    },
+    {
+      "fullName": "Dawn Anderson",
+      "text": "My best friend texted me '911 watch this NOW' last week. I thought she was joking. She was not.",
+      "avatar": "av_01.jpg"
+    },
+    {
+      "fullName": "Sharon Smith",
+      "text": "I'm a single mom of 3. I cried in the grocery store last month because I couldn't afford milk. Now I'm making $900 per day",
+      "avatar": "av_02.jpg"
+    },
+    {
+      "fullName": "Barbara Barry",
+      "text": "Year and a half in. $387,000 total. I went from food stamps to first class. No exaggeration.",
+      "avatar": "av_03.jpg"
+    },
+    {
+      "fullName": "Kimberly Edwards",
+      "text": "I was living in my car 8 months ago. Got a studio last month. Now looking at houses. $1,600 per day",
+      "avatar": "av_04.jpg"
+    },
+    {
+      "fullName": "Karen Davis",
+      "text": "God bless you for sharing this",
+      "avatar": "av_05.jpg"
+    },
+    {
+      "fullName": "Teresa Johnson",
+      "text": "Just told my sister to log on too",
+      "avatar": "av_06.jpg"
+    },
+    {
+      "fullName": "Paul White",
+      "text": "I really hope this still works",
+      "avatar": "av_07.jpg"
+    },
+    {
+      "fullName": "Michael Brown",
+      "text": "I've got a good feeling about this, really praying this is real",
+      "avatar": "av_08.jpg"
+    },
+    {
+      "fullName": "Angela Morris",
+      "text": "Just shared with my church group",
+      "avatar": "av_09.jpg"
+    },
+    {
+      "fullName": "Tina Moore",
+      "text": "I showed this to my church group. All 9 are making money now. We started a group chat about it",
+      "avatar": "av_10.jpg"
+    },
+    {
+      "fullName": "Christine Jones",
+      "text": "My daughter just texted me to watch",
+      "avatar": "av_11.jpg"
+    },
+    {
+      "fullName": "Elizabeth Griffin",
+      "text": "I'm 67 and on social security, this hits home",
+      "avatar": "av_12.jpg"
+    },
+    {
+      "fullName": "Jerry Peterson",
+      "text": "this is the first time I've felt hope in years",
+      "avatar": "av_13.jpg"
+    },
+    {
+      "fullName": "Wendy Williams",
+      "text": "fixed income is no joke, thankful i saw this",
+      "avatar": "av_14.jpg"
+    },
+    {
+      "fullName": "Kevin Carter",
+      "text": "my husband passed last year. 2 months in now. Averaging $1,100 to $1,400 per day.",
+      "avatar": "av_15.jpg"
+    },
+    {
+      "fullName": "Jennifer Brown",
+      "text": "Widow here. Watching with full attention",
+      "avatar": "av_16.jpg"
+    },
+    {
+      "fullName": "Donna Cook",
+      "text": "im so glad i stopped scrolling and didn't ignore this",
+      "avatar": "av_17.jpg"
+    },
+    {
+      "fullName": "Linda Bailey",
+      "text": "FINALLY something for older women with no experience on fixed income",
+      "avatar": "av_18.jpg"
+    },
+    {
+      "fullName": "Kenneth Anderson",
+      "text": "My best friend texted me '911 watch this NOW' last week. I thought she was joking. She was not.",
+      "avatar": "av_19.jpg"
+    },
+    {
+      "fullName": "James Edwards",
+      "text": "Watching from {city} and wondering why nobody told me about this sooner. 4 days in, $1,847 already",
+      "avatar": "av_20.jpg"
+    },
+    {
+      "fullName": "Robert Stewart",
+      "text": "{city} here! Just showed my coworker and she started that same day. Now she's making $900 per day too",
+      "avatar": "av_21.jpg"
+    },
+    {
+      "fullName": "Larry Johnson",
+      "text": "Anyone in {city} doing this?? I need someone to talk to because my friends think I've lost it",
+      "avatar": "av_22.jpg"
+    },
+    {
+      "fullName": "Daniel Clark",
+      "text": "{city} checking in. 2 weeks in and I already put in my two weeks notice at work",
+      "avatar": "av_23.jpg"
+    },
+    {
+      "fullName": "Melissa Allen",
+      "text": "Watching from Ohio, fixed income widow here",
+      "avatar": "av_24.jpg"
+    },
+    {
+      "fullName": "David Parker",
+      "text": "How long is this going to be up?? I need my sister and my mom to see this before it's gone",
+      "avatar": "av_25.jpg"
+    },
+    {
+      "fullName": "Patricia Taylor",
+      "text": "They keep trying to take this down. SHARE IT before it disappears",
+      "avatar": "av_26.jpg"
+    },
+    {
+      "fullName": "Brian Harris",
+      "text": "Somebody screen record this NOW. They always take these down when too many people find out",
+      "avatar": "av_27.jpg"
+    },
+    {
+      "fullName": "John Morris",
+      "text": "This won't be up much longer. It's way too good for them to let people see for free",
+      "avatar": "av_28.jpg"
+    },
+    {
+      "fullName": "Joseph Griffin",
+      "text": "Where do I sign up?? Don't make me wait!",
+      "avatar": "av_29.jpg"
+    },
+    {
+      "fullName": "Raymond Smith",
+      "text": "please let this be real I really need it",
+      "avatar": "av_30.jpg"
+    },
+    {
+      "fullName": "Eric Jones",
+      "text": "is the link below?",
+      "avatar": "av_31.jpg"
+    },
+    {
+      "fullName": "Sarah Harris",
+      "text": "praying this video stays up long enough for my friends to see it too",
+      "avatar": "av_32.jpg"
+    },
+    {
+      "fullName": "Charles Baker",
+      "text": "this is the first time I've felt hope in years",
+      "avatar": "av_33.jpg"
+    },
+    {
+      "fullName": "Gary Martin",
+      "text": "please let this be real I really need it",
+      "avatar": "av_34.jpg"
+    },
+    {
+      "fullName": "Laura Thomas",
+      "text": "Took notes. Going to try this tonight",
+      "avatar": "av_35.jpg"
+    },
+    {
+      "fullName": "Deborah Peterson",
+      "text": "I've got a good feeling about this, really praying this is real",
+      "avatar": "av_36.jpg"
+    },
+    {
+      "fullName": "Tammy Clark",
+      "text": "Widow here. Watching with full attention",
+      "avatar": "av_37.jpg"
+    },
+    {
+      "fullName": "Steven Bailey",
+      "text": "im so glad i stopped scrolling and didn't ignore this",
+      "avatar": "av_38.jpg"
+    },
+    {
+      "fullName": "Jason Allen",
+      "text": "FINALLY something for older women with no experience on fixed income",
+      "avatar": "av_39.jpg"
+    },
+    {
+      "fullName": "William Hughes",
+      "text": "is the link below?",
+      "avatar": "av_40.jpg"
+    },
+    {
+      "fullName": "Amy Baker",
+      "text": "Y'ALL ARE NOT READY for what he shows at the 8 minute mark. My jaw is STILL on the floor",
+      "avatar": "av_41.jpg"
+    },
+    {
+      "fullName": "Donald Moore",
+      "text": "My daughter just texted me to watch",
+      "avatar": "av_42.jpg"
+    },
+    {
+      "fullName": "Ronald Wilson",
+      "text": "praying this video stays up long enough for my friends to see it too",
+      "avatar": "av_43.jpg"
+    },
+    {
+      "fullName": "Susan Carter",
+      "text": "my husband's hospital bills wiped us out",
+      "avatar": "av_44.jpg"
+    },
+    {
+      "fullName": "Julie Martin",
+      "text": "watching from Ohio, fixed income widow here",
+      "avatar": "av_45.jpg"
+    },
+    {
+      "fullName": "George Williams",
+      "text": "I'm not letting myself believe it til I see it but I'm hopeful",
+      "avatar": "av_46.jpg"
+    },
+    {
+      "fullName": "Cynthia Miller",
+      "text": "Has anyone here actually tried it??",
+      "avatar": "av_47.jpg"
+    },
+    {
+      "fullName": "Debra Wilson",
+      "text": "Watching with my mom we are both crying",
+      "avatar": "av_48.jpg"
+    }
+  ]
+}

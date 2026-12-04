@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Welcome to One Tap</title>
+<link rel="icon" href="/assets/images/fblive-favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="/assets/css/confirmation-v2.css?v=20260925-1">
+  <script data-posthog-project-token="phc_tc5LxsDSajUi3jt6DkYq7eHZnRMynoAs5DCBs3ezHJ63" data-posthog-api-host="https://us.i.posthog.com">
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||(p=t.createElement("script"),p.type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="an ln init xn Cn Br kn In capture Fn nn calculateEventProperties On register register_once register_for_session unregister unregister_for_session Ln getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync Dn identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetGroupPropertiesForFlags setGroupPropertiesForFlags reset shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty An Rn createPersonProfile setInternalOrTestUser $n yn jn opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Tn debug Ur Rt getPageViewId captureTraceFeedback captureTraceMetric pn".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init(document.currentScript.dataset.posthogProjectToken, {
+      api_host: document.currentScript.dataset.posthogApiHost,
+      defaults: "2026-05-30",
+      person_profiles: "identified_only",
+      autocapture: false,
+      disable_session_recording: false
+    });
+  </script>
+<script defer src="/assets/js/confirmation-tracking.js?v=20261109-1"></script>
+<script defer src="/assets/js/confirmation-v2.js?v=20261109-1"></script>
+</head>
+<body data-tracking-brand="" data-tracking-environment="" data-support-phone="844-200-0380"
+      data-login-url="https://accessmyprogram.com/login/"
+      data-hold-seconds="300"
+      data-reopen-hold-seconds="120"
+      data-interstitial-ms="5000"
+      data-coach-match-step-ms="1750"
+      data-coach-retry-seconds="30"
+      data-coach-max-retries="99">
+
+<!-- ================= HEADER ================= -->
+<header class="hdr">
+  <div class="hdr__logo" role="img" aria-label="One Tap">OT</div>
+  <div class="hdr__right">
+    <nav class="hdr__steps" id="hdrSteps" aria-label="Progress">
+      <span class="hdr__step done" data-s="order"><i></i>ORDER</span><span class="hdr__sep"></span>
+      <span class="hdr__step" data-s="setup"><i></i><span id="hdrSetupLbl">VIP SETUP</span></span><span class="hdr__sep"></span>
+      <span class="hdr__step" data-s="activate"><i></i>ACTIVATE</span>
+    </nav>
+    <div class="hdr__status"><span class="hdr__check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b1226" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>ORDER CONFIRMED</div>
+  </div>
+</header>
+
+<!-- ================= HEROES ================= -->
+<section class="hero hero--big" data-hero="pitch">
+  <div class="hero__inner">
+    <div class="hero__check"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+    <div>
+      <p class="eyebrow">PURCHASE COMPLETE</p>
+      <h1>Welcome to One Tap<span id="welcomeName"></span>!</h1>
+      <p>Your order was successful. We're setting up your program now.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hero hero--compact" data-hero="setup" hidden>
+  <div class="prog">
+    <div class="prog__i done"><div class="prog__bar"></div><div class="prog__lbl">ORDER ✓</div></div>
+    <div class="prog__i now"><div class="prog__bar"></div><div class="prog__lbl" id="progSetupLbl">VIP SETUP</div></div>
+    <div class="prog__i"><div class="prog__bar"></div><div class="prog__lbl">ACTIVATE</div></div>
+  </div>
+  <div class="hero__desk">
+    <p class="eyebrow" style="margin-top:0">PREMIUM VIP SUPPORT SETUP</p>
+    <h1 id="setupHeroTitle">Let's get your Success Coach up to speed.</h1>
+  </div>
+</section>
+
+<section class="hero hero--compact" data-hero="build" hidden>
+  <div class="prog">
+    <div class="prog__i done"><div class="prog__bar"></div><div class="prog__lbl">ORDER ✓</div></div>
+    <div class="prog__i done"><div class="prog__bar"></div><div class="prog__lbl">VIP SETUP ✓</div></div>
+    <div class="prog__i now"><div class="prog__bar"></div><div class="prog__lbl">ACTIVATE</div></div>
+  </div>
+</section>
+
+<section class="hero hero--call" data-hero="call" hidden>
+  <div class="prog" style="text-align:left;margin-bottom:24px">
+    <div class="prog__i done"><div class="prog__bar"></div><div class="prog__lbl">ORDER ✓</div></div>
+    <div class="prog__i done"><div class="prog__bar"></div><div class="prog__lbl">VIP SETUP ✓</div></div>
+    <div class="prog__i now"><div class="prog__bar"></div><div class="prog__lbl">ACTIVATE</div></div>
+  </div>
+  <p class="eyebrow">FINAL STEP</p>
+  <h1 id="callHeroTitle">Call Your Success Coach Now</h1>
+  <p>This is the most important step to set you up for success.</p>
+</section>
+
+<!-- ================= STEPS ================= -->
+<main class="wrap">
+
+  <!-- STEP: pitch -->
+  <section class="card card--center" data-step="pitch">
+    <p class="eyebrow">INCLUDED WITH YOUR ORDER</p>
+    <h2>Your Premium VIP Support is ready to activate</h2>
+    <p>Every One Tap member gets a personal <strong>Success Coach</strong>. Answer a few quick questions and your coach gets to work building your program <em>for</em> you.</p>
+    <div class="bullets box">
+      <div class="bullet"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>Your own Success Coach</div>
+      <div class="bullet"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>Program set up around your answers</div>
+      <div class="bullet"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>Required to unlock your access</div>
+    </div>
+    <button class="btn" data-go="charge">Get My VIP Support <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    <p class="muted">Your program is building in the background. Please don't close this page.</p>
+  </section>
+
+  <!-- STEP: charge notice -->
+  <section class="card card--center" data-step="charge" hidden>
+    <div class="icon-badge"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2b63d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+    <p class="eyebrow">BEFORE WE SET YOU UP</p>
+    <h2>Your statement will show a charge from <span style="color:var(--blue)" data-desc>COMMASCOM</span></h2>
+    <div class="box box--line">We offer a 60-day money-back guarantee. Please note that filing a chargeback or payment dispute will automatically void your eligibility for a refund under this guarantee.</div>
+    <button class="btn" data-go="q1">Got It — Continue to Setup <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    <p class="muted">Next: 4 quick questions for your Success Coach.</p>
+  </section>
+
+  <!-- STEP: questions (template filled by JS from QUESTIONS) -->
+  <section class="card ph-no-capture" data-step="q" hidden>
+    <div class="q-top">
+      <button class="back" data-back><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back</button>
+      <div class="q-num" id="qNum">QUESTION 1 OF 4</div>
+    </div>
+    <div class="coach-line">
+      <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></i>
+      <div><b>YOUR SUCCESS COACH IS ASKING</b><span>Premium VIP Support</span></div>
+    </div>
+    <h2 id="qText"></h2>
+    <div id="qOpts"></div>
+    <div class="anchors" id="qAnchors" hidden><span></span><span></span></div>
+    <p id="qHelper"></p>
+    <button class="btn" id="qNext" disabled>Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </section>
+
+  <!-- STEP: interstitial -->
+  <section class="card card--center" data-step="build" hidden>
+    <div class="coach-line" style="justify-content:center"><i style="width:64px;height:64px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></i></div>
+    <h2 id="buildTitle">Building your profile…</h2>
+    <div class="box build-list" id="buildList">
+      <div class="bullet pending" data-i="0"><i></i>Sending your answers to your Success Coach</div>
+      <div class="bullet pending" data-i="1"><i></i>Assigning your Premium VIP Support line</div>
+      <div class="bullet pending" data-i="2"><i></i>Preparing your program access</div>
+    </div>
+    <p class="muted">Please don't close this page.</p>
+  </section>
+
+  <!-- STEP: answer review -->
+  <section class="card" data-step="review" aria-labelledby="reviewTitle" hidden>
+    <p class="eyebrow">YOUR PROFILE</p>
+    <h2 id="reviewTitle" tabindex="-1">Review your answers</h2>
+    <p>Check your selections, then confirm to see your Success Coach's phone number.</p>
+    <dl class="answer-review ph-no-capture" id="answerReview"></dl>
+    <button class="btn" data-go="match">Confirm My Answers</button>
+    <p class="review-reassurance">Not sure about an answer? No problem — you can change anything when you talk to your coach.</p>
+  </section>
+
+  <!-- STEP: coach matching -->
+  <section class="card card--center" data-step="match" aria-labelledby="matchTitle" hidden>
+    <div class="icon-badge" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+    <h2 id="matchTitle" tabindex="-1">Finding your Success Coach…</h2>
+    <div class="box build-list" id="matchList">
+      <div class="bullet pending"><i aria-hidden="true"></i>Reviewing your answers</div>
+      <div class="bullet pending"><i aria-hidden="true"></i>Matching you with a coach who fits how you learn</div>
+      <div class="bullet pending"><i aria-hidden="true"></i>Checking coach availability</div>
+      <div class="bullet pending"><i aria-hidden="true"></i>Reserving your spot on their calendar</div>
+    </div>
+    <p class="muted">This only takes a few seconds. Please don't close this page.</p>
+  </section>
+
+  <!-- STEP: wait for order sync before retrying the coach lookup -->
+  <section class="card card--center" data-step="retry" aria-labelledby="retryTitle" hidden>
+    <div class="coach-wait-spinner" aria-hidden="true"></div>
+    <h2 id="retryTitle" tabindex="-1">Your coach is getting ready for the call</h2>
+    <p>We're getting everything ready. Please keep this page open.</p>
+    <div class="coach-retry-clock" id="coachRetryClock" role="timer" aria-label="Time until the next coach lookup">0:30</div>
+    <p class="muted" id="coachRetryStatus" role="status">We'll check again when the countdown finishes.</p>
+  </section>
+
+  <!-- STEP: no number or login is offered when no coach could be found -->
+  <section class="card card--center" data-step="unavailable" aria-labelledby="unavailableTitle" hidden>
+    <h2 id="unavailableTitle" tabindex="-1">Coach is unavailable</h2>
+    <p>We couldn't get your Success Coach's phone number right now. Please try again later.</p>
+  </section>
+
+  <!-- STEP: call -->
+  <section class="card card--call" data-step="call" hidden>
+    <div class="col">
+      <div class="coach-card">
+        <i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></i>
+        <div class="coach-card__txt"><b>Your Success Coach</b><span>Premium VIP Support</span></div>
+        <div class="avail"><i></i>Available</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="hold" id="hold" role="timer" aria-live="polite">
+        <div class="hold__clock" id="holdClock">5:00</div>
+        <div class="hold__txt" id="holdTxt">Your spot is held for <b>5:00</b>. After that it goes to the next member in line.</div>
+      </div>
+      <a class="btn call-btn pulse" id="callBtn" href="tel:">
+        <svg class="ico-phone" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        <span class="ico-done"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+        <span class="call-btn__txt"><span class="call-btn__lbl" id="callLbl">Call My Success Coach</span><span class="call-btn__num" id="callNum">…</span></span>
+      </a>
+      <p class="muted unlock-line">Your access is unlocked on this call</p>
+      <div class="desk-tip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9a6b00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg><span><strong>On a computer?</strong> Dial the number above from your phone — your coach will have your setup pulled up when you call.</span></div>
+      <div class="box why"><b>Your program starts on this call</b><p>You bought One Tap to build something real — not to figure it out alone. Your Success Coach walks you through your setup, maps out your first moves, and makes sure you're positioned to win from day one. Nothing unlocks until you call.</p></div>
+    </div>
+  </section>
+
+  <!-- Login is inserted only when the hold countdown expires. -->
+  <div id="loginSlot"></div>
+
+  <div class="compliance" id="compliance" hidden>Your statement will show a charge from <strong data-desc>COMMASCOM</strong>. We offer a 60-day money-back guarantee. Please note that filing a chargeback or payment dispute will automatically void your eligibility for a refund under this guarantee.</div>
+</main>
+
+<!-- ================= LEGAL MODAL ================= -->
+<div class="modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle" hidden>
+  <div class="modal__panel">
+    <div class="modal__head">
+      <h2 id="legalTitle"></h2>
+      <button class="modal__close" id="legalClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal__body" id="legalBody"></div>
+  </div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer class="ftr">
+  <div class="ftr__links"><a href="/disclosures/terms.html" data-legal="terms">Terms and conditions</a><a href="/disclosures/privacy.html" data-legal="privacy">Privacy</a><a href="/disclosures/page-disclaimer.html" data-legal="earnings">Earnings disclaimer</a></div>
+  <div class="ftr__desc">Your statement will show a charge from <strong data-desc>COMMASCOM</strong></div>
+  <div class="ftr__help">Need help? <a id="supportMail" href="mailto:support@memberserviceteam.com">support@memberserviceteam.com</a></div>
+  <div class="ftr__copy">Copyright © <span id="year"></span> <span>One Tap</span>. All rights reserved.</div>
+</footer>
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4bbb5b272c77428bb1871c225c4c9634","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "onetap-offer-clone",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}

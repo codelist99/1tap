@@ -1,0 +1,1780 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>One Tap</title>
+    <link rel="shortcut icon" type="image/x-icon" href="/assets/images/fblive-favicon.ico">
+    <link rel="stylesheet" href="/assets/css/tailwind.min.css">
+    <script>
+        // Absolute (root_path aware) URLs for anything fetched at runtime, so the
+        // page keeps working when served through the /v1/ rewrite.
+        window.PBM_LANDING_CONFIG = {
+            commentsUrl: "/assets/comments.json",
+            avatarsUrl: "/avatars/",
+            checkoutContactQueryEnabled: false
+        };
+    </script>
+    <script src="/assets/js/site.js?v=20261113-1" data-order-guard-enabled="false" defer></script>
+    <script src="/assets/js/utilities.js?v=20260826" defer></script>
+    <script src="/assets/js/landingpage.js?v=20261111-1" defer></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f0f2f5;
+            color: #050505;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        .fb-wrap {
+            max-width: 500px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #fff;
+        }
+
+        .verified-mark {
+            display: inline-flex;
+            width: 15px;
+            height: 15px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: #1877f2;
+        }
+
+        .live-dot,
+        .viewer-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #fff;
+        }
+
+        .video-stage {
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-frame {
+            position: relative;
+            max-width: none;
+            margin: 0 auto;
+            aspect-ratio: 16 / 9;
+            background: #000;
+        }
+
+        .video-frame picture,
+        .video-frame img {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .video-frame img {
+            object-fit: cover;
+        }
+
+        .player-overlay {
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            z-index: 2;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, 0) 100%);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .player-overlay * {
+            pointer-events: none;
+        }
+
+        .player-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .player-status-badge {
+            display: inline-flex;
+            min-height: 20px;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 7px;
+            border-radius: 3px;
+            background: rgba(24, 24, 24, .78);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+        }
+
+        .player-status-live {
+            background: #e41e3f;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .click-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            z-index: 3;
+            width: min(76%, 520px);
+            transform: translate(-50%, -50%);
+            border: 2px solid rgba(255, 255, 255, .74);
+            border-radius: 10px;
+            background: rgba(255, 0, 0, .72);
+            color: #fff;
+            text-align: center;
+            box-shadow: 0 0 10px 1px rgba(255, 255, 255, .54);
+        }
+
+        .post-name {
+            font-size: 15px;
+        }
+
+        .post-meta {
+            font-size: 13px;
+        }
+
+        .post-desc {
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .post-desc p + p {
+            margin-top: 21px;
+        }
+
+        .sound-icon {
+            width: 64px;
+            height: 46px;
+            margin: 18px auto;
+        }
+
+        .reaction-bubble {
+            display: inline-flex;
+            width: 20px;
+            height: 20px;
+            align-items: center;
+            justify-content: center;
+            margin-right: -4px;
+            border: 2px solid #fff;
+            border-radius: 9999px;
+            font-size: 11px;
+            line-height: 1;
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 9999px;
+            background-position: center;
+            background-size: cover;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 32px;
+            text-align: center;
+        }
+
+        .comment-bubble {
+            display: inline-block;
+            max-width: 100%;
+            border-radius: 18px;
+            background: #f0f2f5;
+            padding: 8px 12px;
+        }
+
+        .comment-name {
+            color: #050505;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .fb-live-comment--new {
+            animation: comment-pop .45s ease-out;
+            transform-origin: top left;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .typing-indicator.is-visible {
+            display: flex;
+        }
+
+        .typing-bubble {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            border-radius: 18px;
+            background: #f0f2f5;
+            padding: 12px 16px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #65676b;
+            animation: typing-bounce .8s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: .14s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: .28s;
+        }
+
+        .footer-area {
+            background: #f0f0f0;
+            color: #333;
+            font-size: 15px;
+            line-height: 2;
+            text-align: center;
+        }
+
+        .cta-button {
+            display: inline-block;
+            border-radius: 10px;
+            background: #d32f2f;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.3;
+            padding: 18px 20px;
+            text-decoration: none;
+            animation: pulsing 1.5s infinite;
+        }
+
+        .pbs-cta {
+            border-top: 2px solid #22c55e;
+        }
+
+        .cta-ready-text {
+            margin: 0 0 16px;
+            color: #1f2937;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: .2px;
+        }
+
+        @keyframes pulsing {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, .7);
+            }
+
+            70% {
+                transform: scale(1.034);
+                box-shadow: 0 0 0 10px transparent;
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 transparent;
+            }
+        }
+
+        .disclosure-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .disclosure-modal-body {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            height: 80vh;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .disclosure-modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .disclosure-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: #111;
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        @keyframes comment-pop {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px) scale(.97);
+            }
+
+            65% {
+                opacity: 1;
+                transform: translateY(2px) scale(1.01);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes typing-bounce {
+            0%,
+            100% {
+                opacity: .35;
+                transform: translateY(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(-4px);
+            }
+        }
+
+        @media (min-width: 501px) {
+            .fb-wrap {
+                min-height: auto;
+                margin: 16px auto;
+                border-radius: 8px;
+                box-shadow: 0 1px 2px rgba(0, 0, 0, .1);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .fb-wrap {
+                max-width: 1000px;
+            }
+
+            .click-panel {
+                width: min(64%, 640px);
+            }
+
+            .sound-icon {
+                width: 90px;
+                height: 62px;
+                margin: 22px auto;
+            }
+
+            .cta-button {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script data-posthog-project-token="phc_tc5LxsDSajUi3jt6DkYq7eHZnRMynoAs5DCBs3ezHJ63" data-posthog-api-host="https://us.i.posthog.com">
+    ! function(t, e) {
+        var o, n, p, r;
+        e.__SV || (window.posthog && window.posthog.__loaded) || (window.posthog = e, e._i = [], e.init = function(i, s, a) {
+            function g(t, e) {
+                var o = e.split(".");
+                2 == o.length && (t = t[o[0]], e = o[1]), t[e] = function() {
+                    t.push([e].concat(Array.prototype.slice.call(arguments, 0)))
+                }
+            }
+            p || ((p = t.createElement("script")).type = "text/javascript", p.crossOrigin = "anonymous", p.async = !0, p.src = s.api_host.replace(".i.posthog.com", "-assets.i.posthog.com") + "/static/array.js", p.onerror = function() {
+                p = null
+            }, (r = t.getElementsByTagName("script")[0]).parentNode.insertBefore(p, r));
+            var u = e;
+            for (void 0 !== a ? u = e[a] = [] : a = "posthog", u.people = u.people || [], u.toString = function(t) {
+                    var e = "posthog";
+                    return "posthog" !== a && (e += "." + a), t || (e += " (stub)"), e
+                }, u.people.toString = function() {
+                    return u.toString(1) + ".people (stub)"
+                }, o = "an ln init xn Cn Br kn In capture Fn nn calculateEventProperties On register register_once register_for_session unregister unregister_for_session Ln getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync Dn identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetGroupPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty An Rn createPersonProfile setInternalOrTestUser $n yn jn opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Tn debug Ur Rt getPageViewId captureTraceFeedback captureTraceMetric pn".split(" "), n = 0; n < o.length; n++) g(u, o[n]);
+            e._i.push([i, s, a])
+        }, e.__SV = 1)
+    }(document, window.posthog || []);
+    posthog.init(document.currentScript.dataset.posthogProjectToken, {
+        api_host: document.currentScript.dataset.posthogApiHost,
+        defaults: '2026-05-30',
+        person_profiles: 'identified_only',
+    });
+
+    var posthogAffiliateId = (new URLSearchParams(window.location.search).get('affId') || '').trim().slice(0, 100);
+
+    if (posthogAffiliateId !== '') {
+        posthog.register({
+            affId: posthogAffiliateId
+        });
+    } else {
+        // Avoid attributing a direct visit to an affiliate saved by an earlier visit.
+        posthog.unregister('affId');
+    }
+</script>
+    <script>
+        (function() {
+            "use strict";
+
+            var videoPlayerId = "6a440c3ec5ccc64442170fef";
+            var videoIframeId = "ifr_" + videoPlayerId;
+            var playerEventsBound = false;
+            var videoEventProperties = {
+                provider: "vturb_smartplayer",
+                video_id: videoPlayerId
+            };
+
+            posthog.capture("vsl_view", {
+                property: "value"
+            });
+
+            document.addEventListener("iframe:connected", function(event) {
+                var detail = event.detail || {};
+                var targetId = event.target && event.target.id;
+                var connectedPlayerId = detail.id;
+
+                if (playerEventsBound ||
+                    (targetId !== videoIframeId && connectedPlayerId !== videoPlayerId && connectedPlayerId !== videoIframeId) ||
+                    !detail.player) {
+                    return;
+                }
+
+                playerEventsBound = true;
+
+                detail.player.addEventListener("video:play", function() {
+                    posthog.capture("vsl_play", videoEventProperties);
+                });
+
+                detail.player.addEventListener("video:pause", function() {
+                    posthog.capture("vsl_pause", videoEventProperties);
+                });
+            });
+
+            document.addEventListener("click", function(event) {
+                var target = event.target;
+                var trigger = target && typeof target.closest === "function" ?
+                    target.closest("[data-proceed-checkout-trigger]") : null;
+
+                if (!trigger) {
+                    return;
+                }
+
+                posthog.capture("vsl_cta_click", {
+                    button_id: trigger.id,
+                    destination: trigger.href
+                }, {
+                    transport: "sendBeacon"
+                });
+            });
+        })();
+    </script>
+    <main class="fb-wrap">
+        <article>
+            <header class="flex items-center gap-3 px-4 pt-3 pb-2">
+                <img class="flex-shrink-0 w-10 h-10" src="/assets/one-tap-icon.svg" alt="One Tap" width="40" height="40">
+                <div class="flex-1 min-w-0">
+                    <div class="post-name flex items-center gap-1 font-semibold leading-tight">
+                        <span>One Tap</span>
+                        <span class="verified-mark" aria-label="Verified">
+                            <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true">
+                                <path fill="#fff" d="M10.17 2.29L4.5 7.96 1.83 5.29a1 1 0 00-1.41 1.42l3.38 3.38a1 1 0 001.41 0l6.36-6.36a1 1 0 00-1.4-1.44z"></path>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="post-meta flex items-center gap-1 flex-wrap mt-px" style="color:#65676b;">
+                        <span>23m</span>
+                        <span>&middot;</span>
+                        <span class="inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-white text-xs font-bold tracking-wide" style="background:#e41e3f;">
+                            <span class="live-dot"></span>
+                            Live
+                        </span>
+                        <span>&middot;</span>
+                        <span aria-label="Public">&#127758;</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center w-9 h-9 rounded-full text-xl leading-none" style="color:#65676b;">&ctdot;</div>
+            </header>
+
+            <section class="post-desc px-4 pb-2">
+                <p>Be The First To Access This A.I. System That Can Help Anyone Earn $1,000 Day On Autopilot</p>
+                <p class="mt-4">&#128308; No tech skills required &mdash; the system handles everything for you</p>
+                <p class="mt-4">Press play before they take it down &#128071;</p>
+            </section>
+
+            <section class="video-stage">
+                <div class="video-frame">
+                    <script type="text/javascript">
+                        var s = document.createElement("script");
+                        s.src = "https://scripts.converteai.net/lib/js/smartplayer-wc/v4/sdk.js", s.async = !0, document.head.appendChild(s);
+                    </script>
+                    <div id="ifr_6a440c3ec5ccc64442170fef_wrapper" style="margin: 0 auto; width: 100%;">
+                        <div style="position: relative; padding: 56.25% 0 0 0;" id="ifr_6a440c3ec5ccc64442170fef_aspect">
+                            <iframe frameborder="0" allowfullscreen src="about:blank" id="ifr_6a440c3ec5ccc64442170fef" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" referrerpolicy="origin" onload=" this.onload=null, this.src='https://scripts.converteai.net/8109f548-3bf0-4d0d-aae1-422250f6270b/players/6a440c3ec5ccc64442170fef/v4/embed.html' +(location.search||'?') +'&vl=' +encodeURIComponent(location.href)"></iframe>
+                        </div>
+                    </div>
+                    <div class="player-overlay" aria-label="Live video with 10,000 viewers">
+                        <div class="player-status">
+                            <span class="player-status-badge player-status-live">
+                                <span class="live-dot"></span>
+                                Live
+                            </span>
+                            <span class="player-status-badge">
+                                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="currentColor" d="M12 5c5.5 0 9.7 4.4 10.8 5.7a2 2 0 010 2.6C21.7 14.6 17.5 19 12 19S2.3 14.6 1.2 13.3a2 2 0 010-2.6C2.3 9.4 6.5 5 12 5zm0 2c-4.4 0-8 3.5-9.2 5 1.2 1.5 4.8 5 9.2 5s8-3.5 9.2-5C20 10.5 16.4 7 12 7zm0 1.5a3.5 3.5 0 110 7 3.5 3.5 0 010-7zm0 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"></path>
+                                </svg>
+                                <span id="live-viewer-count">10,000</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <script>
+                (() => {
+                    const viewerCount = document.getElementById('live-viewer-count');
+
+                    if (!viewerCount) {
+                        return;
+                    }
+
+                    const playerOverlay = viewerCount.closest('.player-overlay');
+                    let viewers = 10000;
+
+                    const scheduleIncrease = () => {
+                        const delay = 1500 + Math.floor(Math.random() * 2501);
+                        window.setTimeout(increaseViewers, delay);
+                    };
+
+                    const increaseViewers = () => {
+                        viewers += 1 + Math.floor(Math.random() * 12);
+                        viewerCount.textContent = viewers.toLocaleString('en-US');
+                        playerOverlay?.setAttribute('aria-label', `Live video with ${viewerCount.textContent} viewers`);
+                        scheduleIncrease();
+                    };
+
+                    scheduleIncrease();
+                })();
+            </script>
+
+            <section id="cta-button" class="pbs-cta text-center px-4 py-5 bg-white" style="display:none;" data-video-player-id="6a440c3ec5ccc64442170fef" data-reveal-at-seconds="849">
+                <p class="cta-ready-text">Ready to Start? Click Below:</p>
+                <a id="start-making-btn" class="cta-button" href="/checkout/" data-checkout-link data-proceed-checkout-trigger>&gt;&gt; Start Making Money &lt;&lt;</a>
+            </section>
+
+            <section class="flex items-center justify-between px-4 py-2.5 text-xs" style="color:#65676b;">
+                <div class="flex items-center">
+                    <span class="reaction-bubble" style="z-index:3;background:#1877f2;">&#128077;</span>
+                    <span class="reaction-bubble" style="z-index:2;background:#e41e3f;">&#10084;</span>
+                    <span class="reaction-bubble" style="z-index:1;background:#f7b928;">&#128558;</span>
+                    <span class="ml-2">4.2K</span>
+                </div>
+                <div><span>892 Comments</span> &middot; <span>1.3K Shares</span></div>
+            </section>
+
+            <nav class="flex mx-4 py-0.5 border-t border-b" style="border-color:#e4e6eb;" aria-label="Post actions">
+                <button class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-sm font-semibold" style="color:#65676b;" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#65676b" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"></path>
+                    </svg>
+                    Like
+                </button>
+                <button class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-sm font-semibold" style="color:#65676b;" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#65676b" d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"></path>
+                    </svg>
+                    Comment
+                </button>
+                <button class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded text-sm font-semibold" style="color:#65676b;" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#65676b" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3S19.66 2 18 2s-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92S19.61 16.08 18 16.08z"></path>
+                    </svg>
+                    Share
+                </button>
+            </nav>
+
+            <section class="px-4 pt-2 pb-1">
+                <div class="flex items-center gap-1 py-1.5 text-sm font-semibold">
+                    <span>Most relevant</span>
+                    <span class="text-xs font-normal" style="color:#65676b;">&#9662;</span>
+                </div>
+
+                <div id="commentsFeed">
+                    <div class="fb-live-comment flex gap-2 mb-2.5" data-avatar-key="av_00.jpg">
+                        <div class="comment-avatar" style="background-image:url('/avatars/av_00.jpg');" aria-hidden="true"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="comment-bubble">
+                                <div class="comment-name">Anthony Barry</div>
+                                <p class="mt-0.5 text-sm leading-snug">I'm literally crying right now. $1,247 in my first week. I've never made that much at my JOB in a week</p>
+                            </div>
+                            <div class="flex gap-3 pl-3 pt-0.5 text-xs" style="color:#65676b;"><span>2m</span><span>Like</span><span>Reply</span></div>
+                        </div>
+                    </div>
+
+                    <div class="fb-live-comment flex gap-2 mb-2.5" data-avatar-key="av_01.jpg">
+                        <div class="comment-avatar" style="background-image:url('/avatars/av_01.jpg');" aria-hidden="true"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="comment-bubble">
+                                <div class="comment-name">Dawn Anderson</div>
+                                <p class="mt-0.5 text-sm leading-snug">My husband just looked at my phone and asked why I was crying. I showed him the deposit notification. $1,847 in 11 days.</p>
+                            </div>
+                            <div class="flex gap-3 pl-3 pt-0.5 text-xs" style="color:#65676b;"><span>4m</span><span>Like</span><span>Reply</span></div>
+                        </div>
+                    </div>
+
+                    <div class="fb-live-comment flex gap-2 mb-2.5" data-avatar-key="av_02.jpg">
+                        <div class="comment-avatar" style="background-image:url('/avatars/av_02.jpg');" aria-hidden="true"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="comment-bubble">
+                                <div class="comment-name">Sharon Smith</div>
+                                <p class="mt-0.5 text-sm leading-snug">My daughter sent me here. Started 3 days ago and already seeing $312</p>
+                            </div>
+                            <div class="flex gap-3 pl-3 pt-0.5 text-xs" style="color:#65676b;"><span>7m</span><span>Like</span><span>Reply</span></div>
+                        </div>
+                    </div>
+
+                    <div class="fb-live-comment flex gap-2 mb-2.5" data-avatar-key="av_03.jpg">
+                        <div class="comment-avatar" style="background-image:url('/avatars/av_03.jpg');" aria-hidden="true"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="comment-bubble">
+                                <div class="comment-name">Barbara Barry</div>
+                                <p class="mt-0.5 text-sm leading-snug">2 months in now. Averaging $1,100 to $1,400 per day.</p>
+                            </div>
+                            <div class="flex gap-3 pl-3 pt-0.5 text-xs" style="color:#65676b;"><span>10m</span><span>Like</span><span>Reply</span></div>
+                        </div>
+                    </div>
+
+                    <div class="fb-live-comment flex gap-2 mb-2.5" data-avatar-key="av_04.jpg">
+                        <div class="comment-avatar" style="background-image:url('/avatars/av_04.jpg');" aria-hidden="true"></div>
+                        <div class="flex-1 min-w-0">
+                            <div class="comment-bubble">
+                                <div class="comment-name">Kimberly Edwards</div>
+                                <p class="mt-0.5 text-sm leading-snug">$723 yesterday. $891 today. I don't even understand HOW this works I just know it DOES</p>
+                            </div>
+                            <div class="flex gap-3 pl-3 pt-0.5 text-xs" style="color:#65676b;"><span>14m</span><span>Like</span><span>Reply</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="liveTypingIndicator" class="typing-indicator px-4 pb-2" aria-live="polite" aria-label="Someone is typing">
+                <div class="flex items-center justify-center w-8 h-8 rounded-full text-xs" style="background:#e4e6eb;color:#65676b;">&#128100;</div>
+                <div class="typing-bubble" aria-hidden="true">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            </section>
+
+            <section class="flex items-center gap-2 px-4 py-2 border-t bg-white" style="border-color:#e4e6eb;">
+                <div class="flex items-center justify-center w-8 h-8 rounded-full text-xs" style="background:#e4e6eb;color:#65676b;">&#128100;</div>
+                <div class="flex-1 h-9 rounded-full px-3 text-sm leading-9" style="background:#f0f2f5;color:#65676b;border:1px solid #e4e6eb;">Write a comment...</div>
+            </section>
+        </article>
+    </main>
+
+    <footer class="footer-area px-5 pt-32 pb-32 md:pt-60 md:pb-60">
+        <p class="mb-5">Copyright 2026. One Tap.<br>All Rights Reserved.</p>
+        <p class="mb-5">
+            <a class="text-blue-600 underline" href="/disclosures/privacy.html" onclick="openDisclosure(this.href); return false">Privacy Policy</a> -
+            <a class="text-blue-600 underline" href="/disclosures/terms.html" onclick="openDisclosure(this.href); return false">Terms &amp; Disclaimers</a> -
+            <a class="text-blue-600 underline" href="/disclosures/ftc-compliance.html" onclick="openDisclosure(this.href); return false">FTC Compliance</a> -
+            <a class="text-blue-600 underline" href="/disclosures/page-disclaimer.html" onclick="openDisclosure(this.href); return false">Earnings Disclaimer</a>
+        </p>
+    </footer>
+    <style>
+  body.pf-exit-modal-open {
+    overflow: hidden;
+  }
+
+  .pf-exit-modal[hidden] {
+    display: none;
+  }
+
+  .pf-exit-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: grid;
+    place-items: center;
+    padding: 18px 18px 36px;
+    color: #15171a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .pf-exit-modal__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(20, 184, 166, .22), transparent 34%),
+      rgba(2, 6, 23, .78);
+    backdrop-filter: blur(7px);
+  }
+
+  .pf-exit-modal__panel {
+    position: relative;
+    width: min(100%, 1084px);
+    max-height: min(87vh, 895px);
+    overflow: auto;
+    border: 1px solid rgba(255, 255, 255, .48);
+    border-radius: 14px;
+    background: #f8fafc;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .42);
+    opacity: 0;
+    transform: translateY(16px) scale(.985);
+    transition: opacity .22s ease, transform .22s ease;
+    outline: none;
+  }
+
+  .pf-exit-modal.is-visible .pf-exit-modal__panel {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .pf-exit-modal__close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(15, 23, 42, .16);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .94);
+    color: #111827;
+    cursor: pointer;
+    font-size: 24px;
+    line-height: 1;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .14);
+  }
+
+  .pf-exit-modal__close:hover,
+  .pf-exit-modal__close:focus-visible {
+    background: #111827;
+    color: #fff;
+  }
+
+  .pf-exit-modal__hero {
+    min-height: 304px;
+    padding: 25px 56px 32px;
+    background:
+      linear-gradient(135deg, rgba(15, 23, 42, .96), rgba(39, 54, 70, .94)),
+      #111827;
+    color: #fff;
+    text-align: center;
+  }
+
+  .pf-exit-modal__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255, 255, 255, .24);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .1);
+    padding: 9px 14px;
+    color: #a7f3d0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .pf-exit-modal__eyebrow::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #22c55e;
+    box-shadow: 0 0 0 5px rgba(34, 197, 94, .16);
+  }
+
+  .pf-exit-modal__title {
+    margin: 0;
+    color: #fff;
+    font-size: 60px;
+    font-weight: 900;
+    line-height: .98;
+  }
+
+  .pf-exit-modal__title span {
+    color: #f97316;
+  }
+
+  .pf-exit-modal__description {
+    max-width: 680px;
+    margin: 18px auto 0;
+    color: rgba(255, 255, 255, .86);
+    font-size: 20px;
+    line-height: 1.45;
+  }
+
+  .pf-exit-modal__urgency {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
+    max-width: 586px;
+    margin: 22px auto 0;
+    border: 1px solid rgba(251, 146, 60, .42);
+    border-radius: 8px;
+    background: rgba(124, 45, 18, .32);
+    padding: 12px 16px;
+    color: #ffedd5;
+    text-align: left;
+  }
+
+  .pf-exit-modal__urgency span {
+    border-radius: 6px;
+    background: #f97316;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    padding: 7px 9px;
+    text-transform: uppercase;
+  }
+
+  .pf-exit-modal__urgency strong {
+    color: #fff7ed;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .pf-exit-modal__content {
+    display: grid;
+    grid-template-columns: minmax(0, 515px) minmax(280px, 1fr);
+    gap: 26px;
+    padding: 33px 34px;
+  }
+
+  .pf-exit-modal__lead,
+  .pf-exit-modal__stats {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 16px 42px rgba(15, 23, 42, .08);
+    min-height: 458px;
+  }
+
+  .pf-exit-modal__lead {
+    padding: 31px;
+  }
+
+  .pf-exit-modal__lead-title {
+    max-width: 350px;
+    margin: 0;
+    color: #111827;
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.12;
+  }
+
+  .pf-exit-modal__lead-title + .pf-exit-modal__field {
+    margin-top: 25px;
+  }
+
+  .pf-exit-modal__field {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .pf-exit-modal__field span {
+    display: block;
+    margin-bottom: 9px;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .pf-exit-modal__field input,
+  .pf-exit-modal__field select {
+    width: 100%;
+    height: 57px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #111827;
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+    padding: 0 14px;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+
+  .pf-exit-modal__field input:focus,
+  .pf-exit-modal__field select:focus {
+    border-color: #0ea5e9;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, .16);
+  }
+
+  .pf-exit-modal__cta {
+    display: inline-flex;
+    width: 100%;
+    min-height: 64px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    color: #fff;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.2;
+    padding: 14px 18px;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 16px 30px rgba(239, 68, 68, .24);
+  }
+
+  .pf-exit-modal__cta:hover,
+  .pf-exit-modal__cta:focus-visible {
+    filter: brightness(.98);
+    transform: translateY(-1px);
+  }
+
+  .pf-exit-modal__note {
+    margin: 12px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .pf-exit-modal__stats {
+    overflow: hidden;
+  }
+
+  .pf-exit-modal__stats-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 23px 22px 18px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .pf-exit-modal__stats-title {
+    margin: 0;
+    color: #111827;
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .pf-exit-modal__stats-pill {
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 9px;
+  }
+
+  .pf-exit-modal__stat-list {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .pf-exit-modal__stat-row {
+    display: grid;
+    grid-template-columns: 86px 96px minmax(96px, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 16px 22px;
+    border-bottom: 1px solid #edf2f7;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .pf-exit-modal__stat-row:last-child {
+    border-bottom: 0;
+  }
+
+  .pf-exit-modal__bar {
+    height: 13px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e2e8f0;
+  }
+
+  .pf-exit-modal__bar span {
+    display: block;
+    width: var(--bar);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #14b8a6, #22c55e);
+  }
+
+  .pf-exit-modal__stat-row:nth-child(2n) .pf-exit-modal__bar span {
+    background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+  }
+
+  .pf-exit-modal__benefits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0 34px 33px;
+  }
+
+  .pf-exit-modal__benefit {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    padding: 17px 13px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .pf-exit-modal__benefit strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #111827;
+    font-size: 15px;
+  }
+
+  @media (max-width: 760px) {
+    .pf-exit-modal {
+      align-items: end;
+      padding: 10px;
+    }
+
+    .pf-exit-modal__panel {
+      max-height: 92vh;
+      border-radius: 12px;
+    }
+
+    .pf-exit-modal__hero {
+      min-height: 0;
+      padding: 34px 22px 24px;
+      text-align: left;
+    }
+
+    .pf-exit-modal__description {
+      font-size: 16px;
+    }
+
+    .pf-exit-modal__title {
+      font-size: 34px;
+    }
+
+    .pf-exit-modal__urgency {
+      grid-template-columns: 1fr;
+      margin-top: 16px;
+    }
+
+    .pf-exit-modal__content,
+    .pf-exit-modal__benefits {
+      grid-template-columns: 1fr;
+      padding: 18px;
+    }
+
+    .pf-exit-modal__content {
+      gap: 16px;
+    }
+
+    .pf-exit-modal__lead {
+      padding: 20px;
+    }
+
+    .pf-exit-modal__lead,
+    .pf-exit-modal__stats {
+      min-height: 0;
+    }
+
+    .pf-exit-modal__stat-row {
+      grid-template-columns: 64px 72px minmax(74px, 1fr);
+      gap: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+    }
+
+    .pf-exit-modal__benefits {
+      padding-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pf-exit-modal__panel,
+    .pf-exit-modal__cta {
+      transition: none;
+    }
+  }
+</style>
+
+<div
+  id="exitIntentModal"
+  class="pf-exit-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="exitIntentTitle"
+  aria-describedby="exitIntentDescription"
+  data-checkout-url="/checkout/"
+  data-store-endpoint=""
+  hidden
+>
+  <div class="pf-exit-modal__scrim" data-exit-intent-close></div>
+  <section class="pf-exit-modal__panel" tabindex="-1">
+    <button class="pf-exit-modal__close" type="button" aria-label="Close offer" data-exit-intent-close>&times;</button>
+
+    <div class="pf-exit-modal__hero">
+      <div class="pf-exit-modal__eyebrow">Before you go</div>
+      <h2 id="exitIntentTitle" class="pf-exit-modal__title"><span>WAIT WAIT WAIT!</span></h2>
+      <p id="exitIntentDescription" class="pf-exit-modal__description">
+        Are you crazy?! You're about to make a huge mistake!
+      </p>
+      <div class="pf-exit-modal__urgency" role="status">
+        <span>Still reserved</span>
+        <strong>Dont miss the opportunity to earn money on autopilot!</strong>
+      </div>
+    </div>
+
+    <div class="pf-exit-modal__content">
+      <form class="pf-exit-modal__lead" action="/checkout/" method="get" data-checkout-form data-exit-intent-form>
+        <h3 class="pf-exit-modal__lead-title">Enter Your Email To Get Started!</h3>
+
+        <label class="pf-exit-modal__field">
+          <span>Full name</span>
+          <input type="text" name="fullName" placeholder="Your first &amp; last name" autocomplete="name" minlength="2" required>
+        </label>
+
+        <label class="pf-exit-modal__field">
+          <span>Email address</span>
+          <input type="email" name="emailAddress" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+
+        <label class="pf-exit-modal__field">
+          <span>Phone number</span>
+          <input type="tel" name="phoneNumber" placeholder="10-digit phone number" autocomplete="tel" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" required>
+        </label>
+
+        <button class="pf-exit-modal__cta" type="submit">
+          Claim My Spot <span aria-hidden="true">&rarr;</span>
+        </button>
+        <p class="pf-exit-modal__note">Hurry! Only 3 Spots Left at $67...</p>
+      </form>
+
+      <aside class="pf-exit-modal__stats" aria-label="Recent daily member snapshots">
+        <div class="pf-exit-modal__stats-head">
+          <h3 class="pf-exit-modal__stats-title">Daily snapshots</h3>
+          <span class="pf-exit-modal__stats-pill">Live</span>
+        </div>
+        <ul class="pf-exit-modal__stat-list">
+          <li class="pf-exit-modal__stat-row">
+            <span>Today</span>
+            <strong>$860.64</strong>
+            <span class="pf-exit-modal__bar" aria-hidden="true"><span style="--bar: 96%;"></span></span>
+          </li>
+          <li class="pf-exit-modal__stat-row">
+            <span>Fri</span>
+            <strong>$781.57</strong>
+            <span class="pf-exit-modal__bar" aria-hidden="true"><span style="--bar: 87%;"></span></span>
+          </li>
+          <li class="pf-exit-modal__stat-row">
+            <span>Thu</span>
+            <strong>$545.38</strong>
+            <span class="pf-exit-modal__bar" aria-hidden="true"><span style="--bar: 62%;"></span></span>
+          </li>
+          <li class="pf-exit-modal__stat-row">
+            <span>Wed</span>
+            <strong>$587.07</strong>
+            <span class="pf-exit-modal__bar" aria-hidden="true"><span style="--bar: 69%;"></span></span>
+          </li>
+          <li class="pf-exit-modal__stat-row">
+            <span>Tue</span>
+            <strong>$860.87</strong>
+            <span class="pf-exit-modal__bar" aria-hidden="true"><span style="--bar: 95%;"></span></span>
+          </li>
+          <li class="pf-exit-modal__stat-row">
+            <span>Mon</span>
+            <strong>$507.37</strong>
+            <span class="pf-exit-modal__bar" aria-hidden="true"><span style="--bar: 58%;"></span></span>
+          </li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="pf-exit-modal__benefits" aria-label="Offer benefits">
+      <div class="pf-exit-modal__benefit"><strong>Visit-only offer</strong>Keep this checkout path</div>
+      <div class="pf-exit-modal__benefit"><strong>Fast setup</strong>Hold your discount now</div>
+      <div class="pf-exit-modal__benefit"><strong>Secure checkout</strong>Protected order page</div>
+    </div>
+  </section>
+</div>
+    <style>
+  body.pcm-modal-open {
+    overflow: hidden;
+  }
+
+  .pcm-modal[hidden] {
+    display: none;
+  }
+
+  .pcm-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    overflow-y: auto;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .pcm-modal__scrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, .72);
+    backdrop-filter: blur(4px);
+  }
+
+  .pcm-modal__panel {
+    position: relative;
+    margin: auto;
+    background: #FF5A20;
+    opacity: 0;
+    transform: translateY(16px) scale(.985);
+    transition: opacity .22s ease, transform .22s ease;
+    outline: none;
+  }
+
+  .pcm-modal.is-visible .pcm-modal__panel {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .pcm-modal__cta {
+    background: #d94f4c;
+    animation: pcm-cta-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pcm-cta-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(233, 61, 61, 0);
+    }
+
+    30% {
+      box-shadow: 0 0 0 17px rgba(233, 61, 61, .4);
+    }
+
+    60% {
+      box-shadow: 0 0 0 17px rgba(233, 61, 61, 0);
+    }
+
+    100% {
+      box-shadow: 0 0 0 0 rgba(233, 61, 61, 0);
+    }
+  }
+
+  .pcm-modal__cta:hover,
+  .pcm-modal__cta:focus-visible {
+    filter: brightness(.96);
+  }
+
+  .pcm-field-error {
+    display: none;
+    color: #ef4444;
+  }
+
+  .pcm-field.is-invalid input {
+    border-color: #ef4444;
+  }
+
+  .pcm-field.is-invalid .pcm-field-error {
+    display: block;
+  }
+
+  .pcm-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #4b5563;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .pcm-consent input {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 1px 0 0;
+    accent-color: #1877f2;
+  }
+
+  .pcm-consent input:focus-visible {
+    outline: 2px solid #1877f2;
+    outline-offset: 2px;
+  }
+
+  .pcm-consent label {
+    cursor: pointer;
+  }
+
+  .pcm-consent a {
+    color: #2563eb;
+    text-decoration: underline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pcm-modal__panel {
+      transition: none;
+    }
+
+    .pcm-modal__cta {
+      animation: none;
+    }
+  }
+</style>
+
+<div
+  id="proceedCheckoutModal"
+  class="pcm-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="proceedCheckoutTitle"
+  data-checkout-url="/checkout/"
+  data-store-endpoint=""
+  data-posthog-identify="true"
+  hidden
+>
+  <div class="pcm-modal__scrim" data-proceed-checkout-close></div>
+  <section class="pcm-modal__panel w-full max-w-lg rounded-2xl shadow-2xl" tabindex="-1">
+    <button
+      class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black text-white text-xl leading-none focus:outline-none"
+      type="button"
+      aria-label="Close"
+      data-proceed-checkout-close
+    >&times;</button>
+
+    <h2 id="proceedCheckoutTitle" class="text-white text-2xl font-extrabold text-center px-10 py-4">ONLY A FEW SPOTS LEFT!</h2>
+
+    <div class="bg-white rounded-b-xl mx-3 mb-3 p-5">
+      <img src="/assets/rating.webp" alt="Trusted by 1,000+ students" class="mx-auto" style="width:330px" width="600" height="137">
+
+      <p class="text-center text-2xl font-extrabold mt-4">Only <span class="line-through">$297</span> $67</p>
+      <p class="text-center text-sm text-gray-600 mt-1">(Save 80% Today)</p>
+
+      <p class="text-center text-lg font-bold mt-4 leading-snug px-8">Get One Tap For Just $67! Instant Access Delivered Today.</p>
+
+      <form class="mt-5" action="/checkout/" method="get" novalidate data-checkout-form data-proceed-checkout-form>
+        <div class="pcm-field">
+          <div class="relative">
+            <span class="absolute top-1/2 left-4 transform -translate-y-1/2 text-gray-400" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 16 0v1"></path></svg>
+            </span>
+            <input type="text" name="fullName" autocomplete="name" placeholder="Your First &amp; Last Name*" aria-label="Your first and last name" aria-describedby="proceed-full-name-error" minlength="2" maxlength="100" required class="w-full h-12 border border-gray-300 rounded-full pl-12 pr-4 text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:border-gray-500">
+          </div>
+          <p id="proceed-full-name-error" class="pcm-field-error text-sm mt-1 ml-4" role="alert">Please enter your full name</p>
+        </div>
+
+        <div class="pcm-field mt-4">
+          <div class="relative">
+            <span class="absolute top-1/2 left-4 transform -translate-y-1/2 text-gray-400" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+            </span>
+            <input type="email" name="emailAddress" autocomplete="email" placeholder="Your Best Email Address*" aria-label="Your best email address" aria-describedby="proceed-email-error" maxlength="254" required class="w-full h-12 border border-gray-300 rounded-full pl-12 pr-4 text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:border-gray-500">
+          </div>
+          <p id="proceed-email-error" class="pcm-field-error text-sm mt-1 ml-4" role="alert">Please enter a valid email address</p>
+        </div>
+
+        <div class="pcm-field mt-4">
+          <div class="relative">
+            <span class="absolute top-1/2 left-4 transform -translate-y-1/2 text-gray-400" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </span>
+            <input type="tel" name="phoneNumber" autocomplete="tel" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Your Phone Number*" aria-label="Your 10-digit phone number" aria-describedby="proceed-phone-error" required class="w-full h-12 border border-gray-300 rounded-full pl-12 pr-4 text-base text-gray-900 placeholder-gray-500 focus:outline-none focus:border-gray-500">
+          </div>
+          <p id="proceed-phone-error" class="pcm-field-error text-sm mt-1 ml-4" role="alert">Please enter a valid phone number</p>
+        </div>
+
+        <div class="pcm-field mt-4">
+          <div class="pcm-consent">
+            <input type="checkbox" id="proceed-marketing-consent" name="marketingConsent" value="true" checked required aria-describedby="proceed-marketing-consent-error">
+            <div>
+              <label for="proceed-marketing-consent">I agree to receive marketing emails and texts from One Tap. Msg &amp; data rates may apply. Reply STOP to opt out.</label>
+              <a href="/disclosures/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> &middot; <a href="/disclosures/terms.html" target="_blank" rel="noopener">Terms</a>
+            </div>
+          </div>
+          <p id="proceed-marketing-consent-error" class="pcm-field-error text-sm mt-1" role="alert">Please check the box to agree before continuing.</p>
+        </div>
+
+        <button class="pcm-modal__cta w-full rounded-full text-white mt-5 py-3 px-4 focus:outline-none" type="submit">
+          <span class="block text-lg font-extrabold leading-tight">YES, I WANT INSTANT ACCESS!</span>
+          <span class="block text-xs font-semibold mt-1">CLAIM YOUR COPY OF ONE TAP NOW</span>
+        </button>
+      </form>
+
+      <img src="/assets/branding-one-tap.png" alt="Get One Tap now and let the system do the rest" class="w-full rounded-lg mt-5" width="600" height="200">
+
+      <div class="flex items-start gap-4 mt-5">
+        <div class="flex-1 min-w-0">
+          <div class="flex gap-1 text-yellow-500" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>
+          </div>
+          <p class="text-sm text-gray-800 leading-relaxed mt-2">This platform has completely transformed my income stream. Now I earn 4-5x of what I had been earning previously. All because I let the system work for me.</p>
+        </div>
+        <div class="flex-shrink-0 w-16 text-center">
+          <img src="/assets/last-lady.webp" alt="Janice Greene" class="w-14 h-14 rounded-full object-cover mx-auto" width="600" height="600">
+          <p class="text-sm text-gray-800 leading-tight mt-1">Janice Greene</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+
+    // Hard ceiling on the lead POST: a slow or failing write must never trap the
+    // visitor on the landing page.
+    var STORE_TIMEOUT_MS = 4500;
+    var TRANSITION_MS = 240;
+    var FOCUSABLE_SELECTOR = [
+      "a[href]",
+      "button:not([disabled])",
+      "input:not([disabled])",
+      "select:not([disabled])",
+      "textarea:not([disabled])",
+      "[tabindex]:not([tabindex='-1'])"
+    ].join(",");
+
+    var modal = document.getElementById("proceedCheckoutModal");
+
+    if (!modal) {
+      return;
+    }
+
+    var panel = modal.querySelector(".pcm-modal__panel");
+    var form = modal.querySelector("[data-proceed-checkout-form]");
+    var triggers = document.querySelectorAll("[data-proceed-checkout-trigger]");
+    var closeButtons = modal.querySelectorAll("[data-proceed-checkout-close]");
+    var posthogIdentifyEnabled = modal.getAttribute("data-posthog-identify") === "true";
+    var previousFocus = null;
+    var closeTimer = null;
+
+    var validators = {
+      fullName: function (value) {
+        return value.trim().length >= 2;
+      },
+      emailAddress: function (value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+      },
+      phoneNumber: function (value) {
+        return /^\d{10}$/.test(value);
+      },
+      marketingConsent: function (value) {
+        return value === true;
+      }
+    };
+
+    function track(eventName) {
+      if (window.posthog && typeof window.posthog.capture === "function") {
+        window.posthog.capture(eventName);
+      }
+    }
+
+    function setFieldValidity(field, isValid) {
+      var wrapper = field.closest(".pcm-field");
+
+      if (wrapper) {
+        wrapper.classList.toggle("is-invalid", !isValid);
+      }
+
+      field.setAttribute("aria-invalid", isValid ? "false" : "true");
+    }
+
+    function validateForm() {
+      var firstInvalid = null;
+
+      Object.keys(validators).forEach(function (name) {
+        var field = form.elements[name];
+        var fieldValid = Boolean(field) && validators[name](field.type === "checkbox" ? field.checked : field.value);
+
+        if (field) {
+          setFieldValidity(field, fieldValid);
+        }
+
+        if (!fieldValid && !firstInvalid) {
+          firstInvalid = field;
+        }
+      });
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+      }
+
+      return !firstInvalid;
+    }
+
+    function identifyCheckoutProspect() {
+      if (
+        !posthogIdentifyEnabled ||
+        !window.PBM_POSTHOG ||
+        typeof window.PBM_POSTHOG.identifyLead !== "function"
+      ) {
+        return "";
+      }
+
+      return window.PBM_POSTHOG.identifyLead(form);
+    }
+
+    function getFocusableElements() {
+      return Array.prototype.slice.call(modal.querySelectorAll(FOCUSABLE_SELECTOR)).filter(function (element) {
+        return element.offsetWidth > 0 ||
+          element.offsetHeight > 0 ||
+          element.getClientRects().length > 0;
+      });
+    }
+
+    function openModal() {
+      if (!modal.hidden) {
+        return;
+      }
+
+      previousFocus = document.activeElement;
+
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+
+      modal.hidden = false;
+      document.body.classList.add("pcm-modal-open");
+
+      if (window.PBM_MODAL_A11Y) {
+        window.PBM_MODAL_A11Y.setBackgroundHidden(true);
+      }
+
+      window.requestAnimationFrame(function () {
+        modal.classList.add("is-visible");
+      });
+
+      try {
+        panel.focus({ preventScroll: true });
+      } catch (error) {
+        panel.focus();
+      }
+
+      track("proceed_checkout_modal_shown");
+    }
+
+    function closeModal() {
+      if (modal.hidden) {
+        return;
+      }
+
+      modal.classList.remove("is-visible");
+      document.body.classList.remove("pcm-modal-open");
+      track("proceed_checkout_modal_closed");
+
+      closeTimer = window.setTimeout(function () {
+        modal.hidden = true;
+
+        if (window.PBM_MODAL_A11Y) {
+          window.PBM_MODAL_A11Y.setBackgroundHidden(false);
+        }
+
+        if (previousFocus && typeof previousFocus.focus === "function") {
+          previousFocus.focus();
+        }
+      }, TRANSITION_MS);
+    }
+
+    function handleKeydown(event) {
+      var focusableElements;
+      var firstElement;
+      var lastElement;
+
+      if (modal.hidden) {
+        return;
+      }
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      focusableElements = getFocusableElements();
+
+      if (!focusableElements.length) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+
+      firstElement = focusableElements[0];
+      lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+        return;
+      }
+
+      if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    Array.prototype.forEach.call(triggers, function (trigger) {
+      trigger.addEventListener("click", function (event) {
+        event.preventDefault();
+        openModal();
+      });
+    });
+
+    Array.prototype.forEach.call(closeButtons, function (closeButton) {
+      closeButton.addEventListener("click", closeModal);
+    });
+
+    form.addEventListener("input", function (event) {
+      if (event.target.name === "phoneNumber") {
+        var digits = event.target.value.replace(/\D/g, "").slice(0, 10);
+
+        if (event.target.value !== digits) {
+          event.target.value = digits;
+        }
+      }
+
+      if (validators[event.target.name]) {
+        setFieldValidity(event.target, event.target.type === "checkbox" ? event.target.checked : true);
+      }
+    });
+
+    form.addEventListener("submit", function (event) {
+      var storeEndpoint = modal.getAttribute("data-store-endpoint");
+      var target;
+      var submitButton = form.querySelector("[type='submit']");
+      var posthogDistinctId;
+      var requestBody;
+      var checkoutTracking;
+      var navigated = false;
+
+      event.preventDefault();
+
+      if (!validateForm()) {
+        return;
+      }
+
+      target = window.PBM_CHECKOUT && typeof window.PBM_CHECKOUT.getUrl === "function"
+        ? window.PBM_CHECKOUT.getUrl(form)
+        : modal.getAttribute("data-checkout-url") || form.action;
+      checkoutTracking = window.PBM_EVERFLOW
+        ? window.PBM_EVERFLOW.trackInitiateCheckout()
+        : Promise.resolve();
+      track("proceed_checkout_modal_submitted");
+      posthogDistinctId = identifyCheckoutProspect();
+
+      if (!storeEndpoint) {
+        goToCheckout();
+        return;
+      }
+
+      function goToCheckout() {
+        if (navigated) {
+          return;
+        }
+
+        navigated = true;
+        // Tracking runs alongside the lead write and has its own 800 ms limit.
+        checkoutTracking.then(function () {
+          window.location.assign(target);
+        }, function () {
+          window.location.assign(target);
+        });
+      }
+
+      if (submitButton) {
+        submitButton.disabled = true;
+      }
+
+      window.setTimeout(goToCheckout, STORE_TIMEOUT_MS);
+
+      requestBody = new URLSearchParams(new FormData(form));
+
+      if (
+        window.PBM_TRACKING &&
+        typeof window.PBM_TRACKING.addToLeadRequest === "function"
+      ) {
+        window.PBM_TRACKING.addToLeadRequest(requestBody);
+      }
+
+      if (posthogDistinctId) {
+        requestBody.set("posthogDistinctId", posthogDistinctId);
+      }
+
+      // Navigate on success AND on failure - a dropped lead write must not block
+      // the visitor from reaching checkout.
+      window.fetch(storeEndpoint, {
+        method: "POST",
+        credentials: "same-origin",
+        keepalive: true,
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: requestBody.toString()
+      }).then(function (response) {
+        track(response.ok ? "proceed_checkout_lead_saved" : "proceed_checkout_lead_failed");
+        goToCheckout();
+      }, function () {
+        track("proceed_checkout_lead_failed");
+        goToCheckout();
+      });
+    });
+
+    document.addEventListener("keydown", handleKeydown);
+  })();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"3c31726b66a5493ebb43b309457c15d9","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+
+</html>

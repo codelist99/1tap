@@ -1,0 +1,5 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "redirects": [{ "source": "/", "destination": "/fb/", "permanent": false }]
+}
