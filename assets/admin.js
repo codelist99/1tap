@@ -25,7 +25,7 @@ const $ = (s) => document.querySelector(s),
     `<tr><td class="empty" colspan="${n}">${t}</td></tr>`;
 let report,
   spendItems = [],
-  leadsLocked = true,
+  leadsLocked = false,
   pages = { orders: 1, leads: 1, sales: 1 },
   page = { orders: 1, leads: 1, sales: 1 };
 function range() {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#07111f" />
     <title>One Tap Campaign Command</title>
-    <link rel="stylesheet" href="/assets/admin.css?v=20261126-live" />
+    <link rel="stylesheet" href="/assets/admin.css?v=20261203-onetap2" />
     <style>.buyer-name-button{border:0;background:none;color:var(--blue);font:inherit;font-weight:800;padding:5px 8px 5px 0;cursor:pointer}.buyer-name-button span{display:inline-block;width:15px}.buyer-member-row:hover{background:#f7f9fc}.buyer-member-row td{padding:0}.buyer-member-detail{padding:20px;background:#f7f9fc;border-left:4px solid var(--blue);white-space:normal}.member-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.member-stat-grid>div{padding:15px;border:1px solid var(--line);border-radius:10px;background:#fff}.member-stat-grid span,.member-stat-grid small{display:block;color:var(--muted)}.member-stat-grid span{font-size:10px;font-weight:800;text-transform:uppercase}.member-stat-grid b{display:block;font-size:20px;margin:7px 0}.member-session-history{margin-top:18px;overflow:auto}.member-session-history h3{margin:0 0 10px}.member-empty{display:flex;flex-direction:column;gap:5px;padding:12px}.member-empty span{color:var(--muted)}@media(max-width:900px){.member-stat-grid{grid-template-columns:repeat(2,1fr)}}</style>
     <link rel="stylesheet" href="/assets/admin-refunds.css" />
     <link rel="stylesheet" href="/assets/admin-profit.css" />
@@ -397,9 +397,9 @@
         </div>
       </section>
       <section class="tabpage" id="tab-leads">
-        <div class="lead-lock" id="lead-lock">
-          <div><strong>Lead data protected</strong><span>Enter the four-digit PIN to reveal this information for one hour.</span></div>
-          <button id="lead-unlock-button">Unlock lead data</button>
+        <div class="lead-lock unlocked" id="lead-lock">
+          <div><strong>Complete lead data visible</strong><span>Names, emails, phone numbers, sources and tracking are shown for every lead and buyer.</span></div>
+          <button id="lead-unlock-button" hidden>Lead data unlocked</button>
         </div>
         <div class="section-head">
           <div>
@@ -546,7 +546,7 @@
       </section>
     </main>
     <div class="toast" id="toast"></div>
-    <script src="/assets/admin.js?v=20261126-live" defer></script>
+    <script src="/assets/admin.js?v=20261203-onetap2" defer></script>
     <script src="/assets/email-center.js" defer></script>
     <script src="/assets/email-tutorial.js" defer></script>
   </body>
