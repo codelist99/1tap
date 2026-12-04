@@ -6,7 +6,7 @@ import { chargeToken } from "./lib/nmi.mjs";
 import { dbReady, initializeDatabase, query, upsertLead } from "./lib/database.mjs";
 
 const root = process.cwd(), port = Number(process.env.PORT || 3000);
-const types = { ".css": "text/css", ".html": "text/html", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp" };
+const types = { ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".ico": "image/x-icon", ".jpg": "image/jpeg", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp" };
 const addOns = { vip: 27, roadmap: 67, empire: 147 }, recent = new Map();
 const json = (res, status, value) => { res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(value)); };
 const body = req => new Promise((resolve, reject) => { let raw = ""; req.on("data", chunk => { raw += chunk; if (raw.length > 100000) reject(new Error("Request too large")); }); req.on("end", () => { try { resolve((req.headers["content-type"] || "").includes("application/json") ? JSON.parse(raw || "{}") : Object.fromEntries(new URLSearchParams(raw))); } catch { reject(new Error("Invalid request")); } }); req.on("error", reject); });
@@ -105,7 +105,7 @@ createServer(async (request, response) => {
     if (pathname.startsWith("/api/")) return await api(request, response, url);
     if (pathname === "/") { response.writeHead(302, { Location: "/fb/" }); return response.end(); }
     if (pathname === "/confirmation-v2" || pathname.startsWith("/confirmation-v2/")) { response.writeHead(302, { Location: "/thankyou/" }); return response.end(); }
-    if (pathname === "/admin" || pathname === "/admin/") { const target = adminOk(request) ? "admin/index.html" : "admin/login.html"; response.writeHead(200, { "content-type": "text/html", "cache-control": "no-store" }); return createReadStream(join(root, target)).pipe(response); }
+    if (pathname === "/admin" || pathname === "/admin/") { const target = adminOk(request) ? "admin/index.html" : "admin/login.html"; response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); return createReadStream(join(root, target)).pipe(response); }
     let file = normalize(join(root, decodeURIComponent(pathname)));
     if (!file.startsWith(root)) { response.writeHead(403); return response.end("Forbidden"); }
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
