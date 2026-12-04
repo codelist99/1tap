@@ -63,17 +63,34 @@ async function api(req, res, url) {
     try {
       const lead = await upsertLead({ ...customer, source: "checkout", affId: clean(input.affId, 100), c1: clean(input.c1, 100), c2: clean(input.c2, 100), c3: clean(input.c3, 100), c4: clean(input.c4, 100), c5: clean(input.c5, 100) });
       orderId = (await query(`INSERT INTO orders(lead_id,invoice,amount,status,add_ons,ip_address) VALUES($1,$2,$3,'processing',$4,$5) RETURNING id`, [lead.id, invoice, amount, JSON.stringify(selected), clientIp(req)])).rows[0].id;
-      const result = await chargeToken({ amount, paymentToken, customer, invoice, ip: clientIp(req) });
-      await query(`UPDATE orders SET status='paid',transaction_id=$1,response_code=$2,response_message='Approved',updated_at=NOW() WHERE id=$3`, [result.transactionId, result.responseCode, orderId]);
-      try { const delivery = await sendWelcomeEmail(customer, invoice); await query(`UPDATE orders SET email_status=$1,email_id=$2 WHERE id=$3`, [delivery.status, delivery.id, orderId]); } catch (emailError) { await query(`UPDATE orders SET email_status='failed' WHERE id=$1`, [orderId]); console.error("Welcome email failed", emailError.message); }
-      console.log(JSON.stringify({ event: "payment_approved", invoice, transactionId: result.transactionId, amount, addOns: selected }));
-      return json(res, 200, { ok: true, next: `/thankyou/?name=${encodeURIComponent(customer.firstName)}` });
     } catch (error) {
       recent.delete(fingerprint);
-      if (orderId) await query(`UPDATE orders SET status='declined',response_code=$1,response_message=$2,updated_at=NOW() WHERE id=$3`, [clean(error.code || "error", 40), clean(error.message, 500), orderId]).catch(dbError => console.error("Decline reporting failed", dbError.message));
+      console.error("Checkout reporting unavailable", error.message);
+      return json(res, 503, { error: "Checkout is temporarily unavailable. Your card was not charged." });
+    }
+    let result;
+    try {
+      result = await chargeToken({ amount, paymentToken, customer, invoice, ip: clientIp(req) });
+    } catch (error) {
+      recent.delete(fingerprint);
+      await query(`UPDATE orders SET status='declined',response_code=$1,response_message=$2,updated_at=NOW() WHERE id=$3`, [clean(error.code || "error", 40), clean(error.message, 500), orderId]).catch(dbError => console.error("Decline reporting failed", dbError.message));
       console.warn(JSON.stringify({ event: "payment_declined", code: error.code || "error", message: error.message, amount }));
       return json(res, 402, { error: error.message || "Payment could not be completed", code: error.code || "declined" });
     }
+    try {
+      await query(`UPDATE orders SET status='paid',transaction_id=$1,response_code=$2,response_message='Approved',updated_at=NOW() WHERE id=$3`, [result.transactionId, result.responseCode, orderId]);
+    } catch (error) {
+      console.error(JSON.stringify({ event: "approved_payment_reporting_failed", invoice, transactionId: result.transactionId, message: error.message }));
+    }
+    try {
+      const delivery = await sendWelcomeEmail(customer, invoice);
+      await query(`UPDATE orders SET email_status=$1,email_id=$2 WHERE id=$3`, [delivery.status, delivery.id, orderId]);
+    } catch (emailError) {
+      await query(`UPDATE orders SET email_status='failed' WHERE id=$1`, [orderId]).catch(() => {});
+      console.error("Welcome email failed", emailError.message);
+    }
+    console.log(JSON.stringify({ event: "payment_approved", invoice, transactionId: result.transactionId, amount, addOns: selected }));
+    return json(res, 200, { ok: true, next: `/thankyou/?name=${encodeURIComponent(customer.firstName)}` });
   }
   return json(res, 404, { error: "Not found" });
 }
