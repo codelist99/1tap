@@ -1,4 +1,24 @@
 (() => {
+  const oldEmail = 'wificode@neoai.freshdesk.com', newEmail = 'support@kairostechnologylabs.com';
+  const repair = root => {
+    if (!root) return;
+    const nodes = root.nodeType === 3 ? [root] : [...(root.querySelectorAll?.('*') || []), root];
+    nodes.forEach(node => {
+      if (node.nodeType === 3) { if (node.nodeValue?.toLowerCase().includes(oldEmail)) node.nodeValue = node.nodeValue.replaceAll(oldEmail, newEmail); return; }
+      [...(node.childNodes || [])].filter(child => child.nodeType === 3).forEach(child => { if (child.nodeValue?.toLowerCase().includes(oldEmail)) child.nodeValue = child.nodeValue.replaceAll(oldEmail, newEmail); });
+      if (node.tagName === 'A') {
+        const href = node.getAttribute('href') || '';
+        if (/neoai|freshdesk/i.test(href)) node.setAttribute('href', `mailto:${newEmail}`);
+        else if (/getwificode\.com\/pp/i.test(href)) node.setAttribute('href', '/disclosures/privacy.html');
+        else if (/getwificode\.com\/terms/i.test(href)) node.setAttribute('href', '/disclosures/terms.html');
+        else if (/getwificode\.com\/compliance/i.test(href)) node.setAttribute('href', '/disclosures/ftc-compliance.html');
+      }
+    });
+  };
+  addEventListener('DOMContentLoaded', () => { repair(document.body); new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(repair))).observe(document.body, { childList:true, subtree:true }); });
+})();
+
+(() => {
   if (!/^\/thankyou\/?$/.test(location.pathname)) return;
   const enhanceThankYou = () => {
     const callout = document.querySelector('.wc-call-now');
