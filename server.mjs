@@ -48,7 +48,7 @@ async function oneTapThankYou() {
     .replace(/href="\/cdn-cgi\/l\/email-protection#[^"]+"/g, 'href="mailto:support@kairostechnologylabs.com"')
     .replace(/<script[^>]+email-decode\.min\.js[^>]*><\/script>/g, "");
   const adjustments = '<style>#row-6akI79Ag53,#heading-4D78-JK5XM,#image-oUaHP-YYRf,#button-6z3ECAhIQI,#heading-OH-br3GG9n,#image-Nhuus-AYlT,#button-IeaVABsPRw{display:none!important}</style>';
-  return html.replace("</head>", `${adjustments}</head>`).replace("</body>", '<script src="/assets/onetap-thankyou.js?v=20261203-3" defer></script></body>');
+  return html.replace("</head>", `${adjustments}</head>`).replace("</body>", '<script src="/assets/onetap-thankyou.js?v=20261203-2" defer></script></body>');
 }
 
 async function api(req, res, url) {
