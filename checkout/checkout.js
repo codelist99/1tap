@@ -7,7 +7,8 @@ boxes.forEach(box => box.addEventListener("change", update));
 
 async function submitToken(response) {
   try {
-    const payload = { paymentToken: response.token, addOns: boxes.filter(box => box.checked).map(box => box.value), firstName: $("firstName").value, lastName: $("lastName").value, email: $("email").value, phone: $("phone").value, address: $("address").value, city: $("city").value, state: $("state").value, zip: $("zip").value };
+    const params = new URLSearchParams(location.search);
+    const payload = { paymentToken: response.token, addOns: boxes.filter(box => box.checked).map(box => box.value), firstName: $("firstName").value, lastName: $("lastName").value, email: $("email").value, phone: $("phone").value, address: $("address").value, city: $("city").value, state: $("state").value, zip: $("zip").value, affId: params.get("affId") || "", c1: params.get("c1") || "", c2: params.get("c2") || "", c3: params.get("c3") || "", c4: params.get("c4") || "", c5: params.get("c5") || "" };
     const request = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
     const result = await request.json();
     if (!request.ok) throw new Error(result.error || "Payment could not be completed");
