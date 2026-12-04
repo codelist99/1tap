@@ -11,6 +11,10 @@ const addOns = { vip: 27, roadmap: 67, empire: 147 }, recent = new Map();
 const json = (res, status, value) => { res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(value)); };
 const body = req => new Promise((resolve, reject) => { let raw = ""; req.on("data", chunk => { raw += chunk; if (raw.length > 100000) reject(new Error("Request too large")); }); req.on("end", () => { try { resolve((req.headers["content-type"] || "").includes("application/json") ? JSON.parse(raw || "{}") : Object.fromEntries(new URLSearchParams(raw))); } catch { reject(new Error("Invalid request")); } }); req.on("error", reject); });
 const clean = (value, max = 200) => String(value || "").trim().slice(0, max);
+const gatewayConfigured = () => {
+  const publicKey = clean(process.env.NMI_PUBLIC_KEY, 100), privateKey = clean(process.env.NMI_PRIVATE_KEY, 100);
+  return publicKey.length >= 20 && privateKey.length >= 24 && !publicKey.includes("SENSITIVE") && !privateKey.includes("SENSITIVE");
+};
 const clientIp = req => clean(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"]?.split(",")[0] || req.socket.remoteAddress, 64).replace(/^::ffff:/, "");
 const sessionSecret = () => process.env.SESSION_SECRET || "local-development-only";
 const sign = value => createHmac("sha256", sessionSecret()).update(value).digest("hex");
@@ -25,7 +29,7 @@ async function sendWelcomeEmail(customer, invoice) {
 }
 
 async function api(req, res, url) {
-  if (req.method === "GET" && url.pathname === "/api/health") return json(res, 200, { ok: true, gatewayConfigured: Boolean(process.env.NMI_PUBLIC_KEY && process.env.NMI_PRIVATE_KEY), databaseConfigured: dbReady });
+  if (req.method === "GET" && url.pathname === "/api/health") return json(res, gatewayConfigured() && dbReady ? 200 : 503, { ok: gatewayConfigured() && dbReady, gatewayConfigured: gatewayConfigured(), databaseConfigured: dbReady });
   if (req.method === "GET" && url.pathname === "/api/onboarding/schedule") { res.writeHead(302, { location: "https://cal.com/moneylabs/30min", "cache-control": "no-store" }); return res.end(); }
   if (req.method === "POST" && url.pathname === "/api/leads") {
     try { const input = leadInput(await body(req)); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) return json(res, 400, { error: "Valid email required" }); const lead = await upsertLead(input); return json(res, 201, { ok: true, id: Number(lead.id) }); } catch (error) { console.error("Lead save failed", error.message); return json(res, 503, { error: "Lead could not be saved" }); }
@@ -45,7 +49,7 @@ async function api(req, res, url) {
     return json(res, 200, { stats: stats.rows[0], leads: leads.rows, orders: orders.rows });
   }
   if (req.method === "GET" && url.pathname === "/api/checkout/config") {
-    if (!process.env.NMI_PUBLIC_KEY || !process.env.NMI_PRIVATE_KEY) return json(res, 503, { error: "Checkout is not configured" });
+    if (!gatewayConfigured()) return json(res, 503, { error: "Checkout is not configured" });
     return json(res, 200, { publicKey: process.env.NMI_PUBLIC_KEY, environment: process.env.NMI_ENV || "production", baseAmount: 67 });
   }
   if (req.method === "POST" && url.pathname === "/api/checkout") {
