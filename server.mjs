@@ -101,6 +101,15 @@ async function api(req, res, url) {
     ]);
     const s=counts.rows[0]; return json(res,200,{updatedAt:new Date().toISOString(),stats:{...s,rate:Number(s.leads)?(Number(s.buyers)/Number(s.leads)*100).toFixed(1):"0.0"},leads:[],orders:[],automations:automations.rows,messages:[]});
   }
+  if (req.method === "GET" && url.pathname === "/api/admin/email-center") {
+    const [audience, deliveryStats, activity] = await Promise.all([
+      query(`SELECT COUNT(*)::int all_contacts,COUNT(*) FILTER(WHERE NOT EXISTS(SELECT 1 FROM orders o WHERE o.lead_id=l.id AND o.status='paid'))::int leads,COUNT(*) FILTER(WHERE EXISTS(SELECT 1 FROM orders o WHERE o.lead_id=l.id AND o.status='paid'))::int buyers FROM leads l WHERE email<>''`),
+      query(`SELECT COUNT(*) FILTER(WHERE email_status='sent')::int sent,COUNT(*) FILTER(WHERE email_status='failed')::int failed FROM orders`),
+      query(`SELECT l.first_name,l.last_name,l.email recipient,'Your One Tap order is complete' subject,'transactional_email' channel,'Purchase welcome' automation_name,o.email_status status,o.updated_at sent_at,NULL::timestamptz first_opened_at,NULL::timestamptz last_opened_at,0::int open_count,'' error FROM orders o JOIN leads l ON l.id=o.lead_id WHERE o.email_status<>'' ORDER BY o.updated_at DESC LIMIT 100`)
+    ]);
+    const a=audience.rows[0],s=deliveryStats.rows[0]; return json(res,200,{configured:emailConfigured(),audiences:{all:Number(a.all_contacts),leads:Number(a.leads),buyers:Number(a.buyers)},stats:{scheduled:0,sent:Number(s.sent),opened:0,failed:Number(s.failed)},activity:activity.rows});
+  }
+  if (req.method === "POST" && url.pathname === "/api/admin/email-send") return json(res,501,{error:"Campaign email sending is not enabled for One Tap yet."});
   if (req.method === "GET" && url.pathname === "/api/admin/orders") {
     const range=reportRange(url), q=clean(url.searchParams.get("q"),100), values=[range.start,range.end,q], where=`o.updated_at >= $1 AND o.updated_at < $2 AND ($3='' OR CONCAT_WS(' ',l.first_name,l.last_name) ILIKE '%'||$3||'%' OR l.email ILIKE '%'||$3||'%' OR l.phone ILIKE '%'||$3||'%' OR o.product_name ILIKE '%'||$3||'%' OR o.transaction_id ILIKE '%'||$3||'%')`, total=Number((await query(`SELECT COUNT(*) total FROM orders o LEFT JOIN leads l ON l.id=o.lead_id WHERE ${where}`,values)).rows[0].total), p=pagination(url,total);
     const items=(await query(`SELECT o.*,l.first_name,l.last_name,l.email,l.phone FROM orders o LEFT JOIN leads l ON l.id=o.lead_id WHERE ${where} ORDER BY o.updated_at DESC LIMIT $4 OFFSET $5`,[...values,p.pageSize,p.offset])).rows;
